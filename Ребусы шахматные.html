@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматные ребусы</title>
+<style>
+  body{margin:0;font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',cursive,sans-serif;
+       background:linear-gradient(135deg,#ffe9f3,#e3f6ff,#fffbe3);min-height:100vh;padding:24px 12px 60px;}
+  h1{text-align:center;font-size:34px;color:#5a3fd6;margin:6px 0;text-shadow:2px 2px 0 #fff;}
+  .sub{text-align:center;color:#888;margin:0 0 16px;font-size:17px;}
+  .toolbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:14px;}
+  button{font-family:inherit;font-size:16px;font-weight:bold;border:none;border-radius:999px;padding:10px 18px;
+         cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.15);transition:transform .1s;background:#ffd54f;color:#5d4037;}
+  button:hover{transform:translateY(-2px);} button:active{transform:translateY(1px);}
+  button:disabled{opacity:.6;cursor:default;transform:none;}
+  #btnNew{background:#7c4dff;color:#fff;} #btnSound{background:#4dd0e1;color:#004d40;}
+  .badge{background:#fff;border:2px dashed #7c4dff;border-radius:999px;padding:8px 14px;font-weight:bold;color:#5a3fd6;}
+  .rules{max-width:780px;margin:0 auto 20px;background:#fff;border:3px solid #8bc34a;border-radius:16px;
+         padding:12px 18px;font-size:15px;color:#33691e;}
+  .rules ul{margin:6px 0 2px;padding-left:22px;}
+  #cards{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+  .card{background:#fff;border:3px solid var(--bc,#42a5f5);border-radius:18px;padding:16px 16px 14px;
+        box-shadow:0 4px 10px rgba(0,0,0,.08);position:relative;}
+  .num{position:absolute;top:-13px;left:-11px;width:30px;height:30px;border-radius:50%;background:var(--bc);
+       color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 2px 4px rgba(0,0,0,.25);}
+  .rebus{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:26px;font-weight:bold;}
+  .piece{font-size:46px;line-height:1;color:#37474f;font-family:'Segoe UI Symbol','Segoe UI',sans-serif;}
+  .flip{display:inline-block;transform:rotate(180deg);}
+  .stack{display:inline-flex;flex-direction:column;align-items:center;gap:2px;}
+  .nums{font-size:14px;color:#d32f2f;letter-spacing:3px;font-weight:bold;}
+  .subst{font-size:14px;color:#d32f2f;font-weight:bold;background:#ffebee;border:1px dashed #d32f2f;border-radius:6px;padding:0 5px;}
+  .com{display:inline-block;font-size:26px;color:#d32f2f;transform:translateY(-16px);letter-spacing:2px;}
+  .dash{color:#90a4ae;margin:0 4px;}
+  .boxes{display:flex;gap:4px;flex-wrap:wrap;}
+  .boxes input{width:34px;height:40px;border:2px solid #90a4ae;border-radius:8px;font:inherit;font-size:20px;
+               font-weight:bold;text-align:center;text-transform:uppercase;color:#37474f;background:#f5f9ff;outline:none;padding:0;}
+  .boxes input:focus{border-color:#7c4dff;background:#fff;box-shadow:0 0 0 3px rgba(124,77,255,.2);}
+  .boxes input.ok{border-color:#43a047;background:#e8f5e9;color:#2e7d32;}
+  .boxes input.err{border-color:#e53935;background:#ffebee;}
+  .status{min-height:22px;font-size:14px;font-weight:bold;margin-top:6px;}
+  .status.good{color:#2e7d32;} .status.bad{color:#d32f2f;}
+  .hintbox{background:#fff8e1;border:2px dashed #ffb300;border-radius:12px;padding:8px 12px;font-size:14px;color:#6d4c41;margin-top:8px;}
+  .actions{display:flex;gap:8px;margin-top:10px;}
+  .actions button{font-size:14px;padding:8px 14px;}
+  .btnCheck{background:#66bb6a;color:#fff;} .btnHint{background:#ffb300;color:#fff;}
+  .card.solved{border-color:#43a047;background:#f1fff2;animation:pop .4s;}
+  .card.solved .actions{display:none;}
+  .card.shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;}
+  .winbox{background:#fff;border-radius:24px;padding:30px 40px;font-size:26px;font-weight:bold;color:#5a3fd6;
+          text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3);animation:pop .5s;max-width:80%;}
+  .winbox button{margin:16px auto 0;display:block;}
+  .confetti{position:fixed;width:10px;height:14px;z-index:60;pointer-events:none;border-radius:2px;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<h1>♞ Шахматные ребусы ♟</h1>
+<p class="sub">Сложные слова из шахматных фигур — разгадай их все!</p>
+
+<div class="toolbar">
+  <button id="btnNew">🎲 Новые ребусы</button>
+  <button id="btnSound">🔊 Звук: вкл</button>
+  <span id="score" class="badge">Решено: 0 / 6</span>
+</div>
+
+<section class="rules">
+  <b>Как разгадывать:</b>
+  <ul>
+    <li>Картинка — шахматная фигура: пешка ♙, ладья ♖, конь ♘, слон ♗, ферзь ♕, король ♔.</li>
+    <li>Запятые <b>после</b> картинки убирают последние буквы названия, запятые <b>перед</b> — первые (сколько запятых — столько букв).</li>
+    <li><b>Перевёрнутая</b> картинка 🙃 читается задом наперёд: пешка → «акшеп», конь → «ьнок».</li>
+    <li><b>Цифры</b> под картинкой показывают порядок букв: ♖ с цифрами 3,2,1 = «дал» (лАдья: 3-я, 2-я, 1-я буквы).</li>
+    <li>Табличка <b>«С=К»</b> под картинкой — замени эту букву в названии фигуры: ♗ с «С=К» = «клон».</li>
+    <li>Буквы и слоги рядом читай как есть, слева направо.</li>
+  </ul>
+</section>
+
+<main id="cards"></main>
+
+<div id="winOverlay" class="overlay hidden">
+  <div class="winbox">🎉 Молодец! Все ребусы разгаданы! 🏆<button id="btnAgain">🎲 Играть ещё</button></div>
+</div>
+
+<script>
+const APOS='\u2019';
+const PIECES={pawn:['♙','пешка'],rook:['♖','ладья'],knight:['♘','конь'],bishop:['♗','слон'],queen:['♕','ферзь'],king:['♔','король']};
+const TCOLORS=['#e91e63','#3f51b5','#43a047','#fb8c00','#8e24aa','#00acc1'];
+const CCOLORS=['#42a5f5','#ec4f8f','#66bb6a','#ffa726','#ab47bc','#26c6da'];
+const CONF=['#f44336','#e91e63','#9c27b0','#3f51b5','#2196f3','#4caf50','#ffeb3b','#ff9800'];
+
+/* Форматы элементов:
+   ['t',текст] | ['p',фигура,запятыхПЕРЕД,запятыхПОСЛЕ] | ['f',фигура,П,П] — перевёрнутая |
+   ['n',фигура,[цифры]] | ['s',фигура,'буква','замена'] */
+const POOL=[
+ {e:[['p','pawn',0,2],['t','еход']],a:'пешеход'},
+ {e:[['t','г'],['p','rook',0,3],['t','з']],a:'глаз'},
+ {e:[['t','сл'],['p','knight',1,1]],a:'слон'},
+ {e:[['t','чи'],['p','bishop',0,1]],a:'число'},
+ {e:[['t','к'],['p','king',3,0],['t','цо']],a:'кольцо'},
+ {e:[['f','pawn',0,3],['t','ция']],a:'акция'},
+ {e:[['f','knight',2,0],['t','но']],a:'окно'},
+ {e:[['f','bishop',0,2],['t','сок']],a:'носок'},
+ {e:[['f','queen',4,0],['t','лаг']],a:'флаг'},
+ {e:[['t','у'],['f','king',3,0]],a:'урок'},
+ {e:[['n','rook',[3,2,1]],['t','еко']],a:'далеко'},
+ {e:[['t','руч'],['n','pawn',[4,5]]],a:'ручка'},
+ {e:[['n','knight',[1,2,3]],['t','фета']],a:'конфета'},
+ {e:[['s','bishop','С','К']],a:'клон'},
+ {e:[['s','bishop','Л','Т']],a:'стон'},
+ {e:[['t','за'],['p','bishop',0,0]],a:'заслон'},
+ {e:[['t','ко'],['p','knight',1,1],['t','на']],a:'колонна'},
+ {e:[['t','ко'],['n','queen',[1,2]]],a:'кофе'},
+ {e:[['n','king',[1,2,3]],['t','она']],a:'корона'},
+ {e:[['n','queen',[1,2,3]],['t','ма']],a:'ферма'},
+ {e:[['p','knight',0,1],['t','ина']],a:'конина'},
+ {e:[['p','king',0,3],['t','обка']],a:'коробка'},
+ {e:[['p','rook',0,3],['t','па']],a:'лапа'},
+ {e:[['p','king',3,0],['t','ха']],a:'ольха'},
+ {e:[['p','queen',0,2],['t','мер']],a:'фермер'},
+ {e:[['p','pawn',0,2],['t','ком']],a:'пешком'},
+ {e:[['p','queen',0,3],['t','ра']],a:'фара'},
+ {e:[['s','pawn','А','И']],a:'пешки'},
+ {e:[['s','rook','Я','И']],a:'ладьи'},
+ {e:[['s','queen','Ь','И']],a:'ферзи'},
+ {e:[['s','knight','Ь','И']],a:'кони'},
+ {e:[['s','king','Ь','И']],a:'короли'}
+];
+
+let current=[], solvedCount=0, soundOn=true, AC=null;
+const cardsEl=document.getElementById('cards'), scoreEl=document.getElementById('score'),
+      overlay=document.getElementById('winOverlay');
+const rev=s=>[...s].reverse().join('');
+
+/* ---------- звук ---------- */
+function ensureAC(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==='suspended')AC.resume(); }
+function tone(f,start,dur,type,vol){ if(!soundOn)return; ensureAC(); if(!AC)return;
+  const t=AC.currentTime+start,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.25,t+.02);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05);}
+const sGood=()=>{tone(523.25,0,.15,'triangle');tone(659.25,.09,.15,'triangle');tone(783.99,.18,.25,'triangle');};
+const sBad =()=>{tone(170,0,.2,'sawtooth',.15);tone(120,.12,.25,'sawtooth',.15);};
+const sClick=()=>{tone(700,0,.06,'square',.08);};
+const sWin =()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.12,.3,'triangle'));tone(1568,.5,.6,'triangle');};
+
+/* ---------- конфетти ---------- */
+function burst(x,y,n){ for(let i=0;i<(n||26);i++){ const d=document.createElement('div');
+  d.className='confetti'; d.style.left=x+'px'; d.style.top=y+'px';
+  d.style.background=CONF[Math.floor(Math.random()*CONF.length)];
+  document.body.appendChild(d);
+  const dx=(Math.random()-.5)*300, dy=(Math.random()-.5)*300, rot=(Math.random()-.5)*720;
+  d.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},
+             {transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}],
+            {duration:700+Math.random()*700,easing:'cubic-bezier(.2,.6,.3,1)'}).onfinish=()=>d.remove(); } }
+function rain(n){ for(let i=0;i<(n||90);i++){ const d=document.createElement('div');
+  d.className='confetti'; d.style.left=Math.random()*100+'vw'; d.style.top='-30px';
+  d.style.background=CONF[Math.floor(Math.random()*CONF.length)];
+  document.body.appendChild(d);
+  d.animate([{transform:'translateY(0) rotate(0deg)',opacity:1},
+             {transform:`translateY(${window.innerHeight+80}px) rotate(${540+Math.random()*360}deg)`,opacity:.8}],
+            {duration:2200+Math.random()*1800,easing:'cubic-bezier(.3,.4,.6,1)'}).onfinish=()=>d.remove(); } }
+
+/* ---------- отрисовка ---------- */
+function elementsHTML(r){ let html='',ti=0;
+  for(const el of r.e){
+    if(el[0]==='t'){ html+=`<span style="color:${TCOLORS[ti++%TCOLORS.length]}">${el[1]}</span>`; continue; }
+    const icon=PIECES[el[1]][0];
+    if(el[0]==='t')continue;
+    if(el[2]&&el[0]!=='n'&&el[0]!=='s') html+=`<span class="com">${APOS.repeat(el[2])}</span>`;
+    if(el[0]==='p') html+=`<span class="piece">${icon}</span>`;
+    else if(el[0]==='f') html+=`<span class="piece flip">${icon}</span>`;
+    else if(el[0]==='n') html+=`<span class="stack"><span class="piece">${icon}</span><span class="nums">${el[2].join(',')}</span></span>`;
+    else if(el[0]==='s') html+=`<span class="stack"><span class="piece">${icon}</span><span class="subst">${el[2]}=${el[3]}</span></span>`;
+    if(el[3]&&el[0]!=='n'&&el[0]!=='s') html+=`<span class="com">${APOS.repeat(el[3])}</span>`;
+  }
+  return html; }
+function cardHTML(r,i){
+  const boxes=Array.from({length:r.a.length},(_,k)=>`<input maxlength="1" autocomplete="off" data-k="${k}">`).join('');
+  return `<div class="card" style="--bc:${CCOLORS[i%CCOLORS.length]}" data-i="${i}" data-hs="0">
+    <div class="num">${i+1}</div>
+    <div class="rebus">${elementsHTML(r)}<span class="dash">—</span><span class="boxes">${boxes}</span></div>
+    <div class="status"></div>
+    <div class="hintbox hidden"></div>
+    <div class="actions"><button class="btnCheck">✔️ Проверить</button><button class="btnHint">💡 Подсказка</button></div>
+  </div>`; }
+function render(){ cardsEl.innerHTML=current.map((r,i)=>cardHTML(r,i)).join(''); }
+function updateScore(){ scoreEl.textContent=`Решено: ${solvedCount} / ${current.length}`; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function newSet(first){ current=first?POOL.slice(0,6):shuffle(POOL).slice(0,6);
+  solvedCount=0; updateScore(); render(); overlay.classList.add('hidden'); }
+
+/* ---------- проверка ---------- */
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+function check(i,card){ if(card.classList.contains('solved'))return;
+  const inputs=[...card.querySelectorAll('.boxes input')], st=card.querySelector('.status');
+  const guess=inputs.map(inp=>inp.value).join('');
+  if(guess.length<current[i].a.length){ st.textContent='Заполни все клеточки! ✏️'; st.className='status bad'; return; }
+  if(norm(guess)===norm(current[i].a)){
+    card.classList.add('solved'); st.textContent='Правильно! 🎉'; st.className='status good';
+    inputs.forEach(inp=>{inp.readOnly=true;inp.classList.add('ok');});
+    const r=card.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2); sGood();
+    solvedCount++; updateScore();
+    if(solvedCount===current.length){ setTimeout(()=>{overlay.classList.remove('hidden');sWin();rain();},500); }
+  }else{
+    st.textContent='Пока не то… Подумай ещё! 🤔'; st.className='status bad';
+    inputs.forEach(inp=>inp.classList.add('err')); card.classList.add('shake'); sBad();
+    setTimeout(()=>{inputs.forEach(inp=>inp.classList.remove('err'));card.classList.remove('shake');},400);
+  } }
+
+/* ---------- подсказка ---------- */
+function hintRules(r){ const parts=[];
+  for(const el of r.e){
+    const name=PIECES[el[1]]?PIECES[el[1]][1]:null;
+    if(el[0]==='p'||el[0]==='f'){
+      let s='Картинка — '+name;
+      if(el[0]==='f') s+=' перевёрнута, читай задом наперёд: «'+rev(name)+'»';
+      if(el[2]) s+=`, запятые перед ней убирают ${el[2]} первые буквы`;
+      if(el[3]) s+=`, запятые после неё убирают ${el[3]} последние буквы`;
+      parts.push(s+'.');
+    }else if(el[0]==='n'){
+      parts.push(`Картинка — ${name}, цифры под ней: бери буквы названия в порядке ${el[2].join(', ')}.`);
+    }else if(el[0]==='s'){
+      parts.push(`Картинка — ${name}, замени в нём букву ${el[2]} на ${el[3]}.`);
+    }
+  }
+  return parts.join(' ')+' Читай части слева направо.'; }
+function hint(i,card,btn){ sClick();
+  const stage=+card.dataset.hs, box=card.querySelector('.hintbox');
+  if(stage===0){
+    box.textContent=hintRules(current[i]);
+    box.classList.remove('hidden'); card.dataset.hs=1; btn.textContent='💡 Ещё: первая буква';
+  }else if(stage===1){
+    box.textContent+=' Первая буква: «'+current[i].a[0].toUpperCase()+'».';
+    card.dataset.hs=2; btn.textContent='💡 Подсказки кончились'; btn.disabled=true;
+  } }
+
+/* ---------- события ---------- */
+cardsEl.addEventListener('input',e=>{ const inp=e.target; if(!inp.matches('.boxes input'))return;
+  let v=inp.value; if(v.length>1)v=v.slice(-1); inp.value=v;
+  if(v){ const b=[...inp.closest('.boxes').children], n=b[b.indexOf(inp)+1]; if(n)n.focus(); } });
+cardsEl.addEventListener('keydown',e=>{ const inp=e.target; if(!inp.matches('.boxes input'))return;
+  if(e.key==='Backspace'&&!inp.value){ const b=[...inp.closest('.boxes').children], p=b[b.indexOf(inp)-1]; if(p)p.focus(); }
+  if(e.key==='Enter'){ const card=inp.closest('.card'); check(+card.dataset.i,card); } });
+cardsEl.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return;
+  const card=b.closest('.card'), i=+card.dataset.i; sClick();
+  if(b.classList.contains('btnCheck')) check(i,card);
+  else if(b.classList.contains('btnHint')) hint(i,card,b); });
+document.getElementById('btnNew').addEventListener('click',()=>{sClick();newSet(false);});
+document.getElementById('btnAgain').addEventListener('click',()=>{sClick();newSet(false);});
+document.getElementById('btnSound').addEventListener('click',function(){ soundOn=!soundOn;
+  this.textContent=soundOn?'🔊 Звук: вкл':'🔇 Звук: выкл'; if(soundOn)sClick(); });
+
+newSet(true);
+</script>
+</body>
+</html>

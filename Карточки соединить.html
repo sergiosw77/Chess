@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шахматы в мире — интерактивная карточка</title>
+<style>
+  :root{
+    --sq-light:#eeeed2; --sq-dark:#769656; --gold:#c9a227; --gold-light:#f3e3b3;
+    --wood:#5d4037; --wood-dark:#4a2f23; --hl:#f6f669; --paper:#fbf7ea; --err:#b3402e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 14px 60px; min-height:100vh;
+    font-family:'Segoe UI','Trebuchet MS',Verdana,Arial,sans-serif;
+    color:#2f2a24;
+    background:conic-gradient(#efe7d2 90deg,#e2d8ba 90deg 180deg,#efe7d2 180deg 270deg,#e2d8ba 270deg);
+    background-size:72px 72px;
+  }
+  header{text-align:center}
+  .plaque{
+    display:inline-block;background:linear-gradient(#6d4c33,var(--wood));
+    color:var(--gold-light);border:3px solid var(--gold);border-radius:12px;
+    padding:14px 36px;box-shadow:0 8px 20px rgba(60,40,20,.35), inset 0 0 0 2px rgba(243,227,179,.25);
+  }
+  h1{margin:0;font-size:clamp(24px,4.6vw,40px);letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+  .subtitle{color:#6b5a41;margin:12px 0 0;font-size:16px}
+  .pieces-row{
+    text-align:center;font-size:30px;color:var(--wood);letter-spacing:.35em;margin:16px 0 0;
+    font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif;
+  }
+  .card{
+    position:relative;overflow:hidden;max-width:900px;margin:22px auto 0;
+    background:var(--paper);border:4px solid var(--wood);border-radius:14px;
+    box-shadow:inset 0 0 0 3px var(--gold), 0 14px 30px rgba(60,40,20,.28);
+    padding:42px 32px 34px;
+  }
+  .card::before,.card::after{
+    content:'';position:absolute;left:0;right:0;height:14px;
+    background:repeating-linear-gradient(90deg,var(--sq-dark) 0 26px,var(--sq-light) 26px 52px);
+  }
+  .card::before{top:0}.card::after{bottom:0}
+  .instruction{
+    text-align:center;font-size:22px;line-height:1.5;font-weight:700;
+    margin:4px auto 8px;max-width:700px;color:#3a3226;
+  }
+  .note{
+    text-align:center;color:#77664c;font-size:16px;line-height:1.55;
+    margin:0 auto 20px;max-width:620px;
+  }
+  .btn{
+    background:linear-gradient(#7d5a3c,var(--wood));color:var(--gold-light);
+    border:2px solid var(--gold);border-radius:999px;padding:10px 24px;
+    font-weight:700;font-family:inherit;letter-spacing:.03em;font-size:16px;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .sound-btn{position:fixed;top:14px;right:14px;z-index:60;padding:8px 14px;font-size:18px}
+  /* ---- поле соединения ---- */
+  .match-wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px 96px;padding:6px 0}
+  #linesSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+  .col{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px}
+  .item{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:10px;
+    border-radius:8px;padding:14px 12px;font-weight:700;letter-spacing:.03em;font-size:18px;
+    cursor:pointer;user-select:none;transition:.15s;box-shadow:0 2px 0 rgba(0,0,0,.18);
+  }
+  .item:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(60,40,20,.25)}
+  .item.ru{background:var(--sq-light);color:#2b2b2b;border:2px solid var(--sq-dark)}
+  .item.en{background:var(--sq-dark);color:#fdfdf0;border:2px solid #5d7a43;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .item .ico{font-size:24px;line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif}
+  .item .badge{
+    position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;
+    background:var(--gold);color:#fff;font-size:16px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;border:2px solid var(--paper);
+  }
+  .item.selected{box-shadow:0 0 0 4px var(--gold),0 6px 14px rgba(60,40,20,.25);transform:translateY(-2px)}
+  .item.wrong{animation:shake .45s;box-shadow:0 0 0 4px var(--err)}
+  .item.matched{
+    background:var(--hl);color:#2b2b2b;border-color:var(--gold);cursor:default;
+    transform:none;box-shadow:none;text-shadow:none;animation:pop .35s;
+  }
+  .item.matched::after{content:'✓';position:absolute;left:9px;color:var(--sq-dark);font-weight:900}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .status-row{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px;
+              font-weight:700;color:#5f4f38;font-size:17px;flex-wrap:wrap}
+  .stat.err{color:var(--err)}
+  /* ---- всплывающее окно результата ---- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(40,25,15,.6);z-index:50;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;transition:.25s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+  .modal{
+    background:var(--paper);border:4px solid var(--wood);border-radius:16px;
+    box-shadow:inset 0 0 0 3px var(--gold),0 20px 50px rgba(0,0,0,.45);
+    padding:30px 38px;text-align:center;max-width:440px;width:92%;
+    transform:scale(.8);transition:.25s;
+  }
+  .overlay.show .modal{transform:scale(1)}
+  .modal .cup{font-size:56px;line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif}
+  .modal h2{margin:10px 0 6px;font-size:26px;color:#3a3226}
+  .stars{margin:6px 0 10px}
+  .star{font-size:42px;color:#d8cfa8}
+  .star.on{color:var(--gold);text-shadow:0 2px 8px rgba(201,162,39,.55)}
+  .res-line{font-size:18px;margin:6px 0;color:#5f4f38;font-weight:600}
+  .res-line b{color:#3a3226}
+  #resMsg{font-size:17px;color:#77664c;margin:10px 0 16px;line-height:1.5}
+  .modal .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  footer{text-align:center;margin-top:26px;color:#6b5a41;font-size:15px}
+  @media(max-width:640px){
+    .match-wrap{gap:10px 26px}
+    .item{font-size:14px;padding:11px 4px;gap:6px}
+    .item .ico{font-size:18px}
+    .instruction{font-size:18px}
+    .card{padding:36px 14px 28px}
+  }
+</style>
+</head>
+<body>
+
+<button class="btn sound-btn" id="btnSound" title="Звук вкл/выкл">🔊</button>
+
+<header>
+  <div class="plaque"><h1>Шахматы в мире</h1></div>
+  <p class="subtitle">Интерактивная карточка для занятий шахматами</p>
+  <div class="pieces-row">♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜</div>
+</header>
+
+<section class="card">
+  <p class="instruction">Соедините названия шахматных фигур и терминов на русском и английском языках!</p>
+  <p class="note">Нажимай на карточку слева, затем справа — верная пара соединится золотой линией. Будь внимателен: ошибки считаются!</p>
+  <div class="match-wrap" id="matchWrap">
+    <svg id="linesSvg" preserveAspectRatio="none"></svg>
+    <div class="col" id="colRu"></div>
+    <div class="col" id="colEn"></div>
+  </div>
+  <div class="status-row">
+    <span class="stat" id="matchStatus"></span>
+    <span class="stat err" id="errStatus"></span>
+    <button class="btn" id="btnResetMatch">Начать заново</button>
+  </div>
+</section>
+
+<!-- всплывающее окно результата -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="cup">♚</div>
+    <h2>Партия сыграна!</h2>
+    <div class="stars" id="resStars"></div>
+    <div class="res-line">Пары: <b id="resPairs"></b></div>
+    <div class="res-line">Ошибки: <b id="resErrors"></b></div>
+    <div class="res-line">Время: <b id="resTime"></b></div>
+    <p id="resMsg"></p>
+    <div class="btn-row">
+      <button class="btn" id="btnAgain">Играть снова</button>
+      <button class="btn" id="btnCloseModal" style="background:linear-gradient(#8a9b6e,#6d8455)">Посмотреть поле</button>
+    </div>
+  </div>
+</div>
+
+<footer>Шахматный практикум · соединяй названия и запоминай фигуры</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const shuffle = a => { for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+const PIECES = [
+  {ru:'пешка',  en:'pawn',      ico:'\u265F\uFE0E'},
+  {ru:'конь',   en:'knight',    ico:'\u265E\uFE0E'},
+  {ru:'ладья',  en:'rook',      ico:'\u265C\uFE0E'},
+  {ru:'слон',   en:'bishop',    ico:'\u265D\uFE0E'},
+  {ru:'ферзь',  en:'queen',     ico:'\u265B\uFE0E'},
+  {ru:'король', en:'king',      ico:'\u265A\uFE0E'},
+  {ru:'шах',    en:'check',     ico:'\u2654\uFE0E', badge:'+'},
+  {ru:'мат',    en:'checkmate', ico:'\u265A\uFE0E', badge:'#'},
+];
+
+/* ================= ЗВУКИ (Web Audio, без файлов) ================= */
+let audioCtx=null, muted=false;
+function ac(){
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq,dur,type='sine',vol=.25,delay=0){
+  if(muted) return;
+  const c=ac(), t=c.currentTime+delay;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t+dur+0.05);
+}
+const sndClick = ()=>tone(520,.08,'triangle',.15);
+const sndGood  = ()=>{tone(660,.12,'sine',.25); tone(880,.2,'sine',.25,.12);};
+const sndBad   = ()=>{tone(196,.18,'square',.10); tone(147,.24,'square',.10,.16);};
+const sndWin   = ()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.25,i*.14));};
+$('#btnSound').addEventListener('click',()=>{
+  muted=!muted; $('#btnSound').textContent=muted?'🔇':'🔊';
+  if(!muted) sndClick();
+});
+
+/* ================= ИГРА ================= */
+const wrap=$('#matchWrap'), svg=$('#linesSvg'), colRu=$('#colRu'), colEn=$('#colEn');
+let selRu=null, selEn=null, matched=[], errors=0, startTime=null, finished=false;
+
+function itemEl(p, side){
+  const d=document.createElement('div');
+  d.className='item '+side; d.dataset.key=p.ru;
+  if(side==='ru'){
+    const i=document.createElement('span'); i.className='ico'; i.textContent=p.ico; d.appendChild(i);
+    if(p.badge){ const b=document.createElement('span'); b.className='badge'; b.textContent=p.badge; d.appendChild(b); }
+  }
+  const t=document.createElement('span'); t.textContent = side==='ru' ? p.ru.toUpperCase() : p.en.toUpperCase();
+  d.appendChild(t);
+  d.addEventListener('click',()=>onItem(d,side));
+  return d;
+}
+function clearSel(){
+  if(selRu) selRu.classList.remove('selected');
+  if(selEn) selEn.classList.remove('selected');
+  selRu=selEn=null;
+}
+function onItem(el, side){
+  if(el.classList.contains('matched')) return;
+  sndClick();
+  if(!startTime) startTime=Date.now();
+  if(side==='ru'){
+    if(selRu===el){el.classList.remove('selected');selRu=null;return;}
+    if(selRu) selRu.classList.remove('selected');
+    selRu=el; el.classList.add('selected');
+    if(selEn) attempt(selRu,selEn);
+  }else{
+    if(selEn===el){el.classList.remove('selected');selEn=null;return;}
+    if(selEn) selEn.classList.remove('selected');
+    selEn=el; el.classList.add('selected');
+    if(selRu) attempt(selRu,selEn);
+  }
+}
+function attempt(ruEl,enEl){
+  if(ruEl.dataset.key===enEl.dataset.key){ doMatch(ruEl,enEl); clearSel(); }
+  else{
+    errors++; updateStatus(); sndBad();
+    ruEl.classList.add('wrong'); enEl.classList.add('wrong');
+    setTimeout(()=>{ruEl.classList.remove('wrong');enEl.classList.remove('wrong');},450);
+    clearSel();
+  }
+}
+function doMatch(ruEl,enEl){
+  ruEl.classList.remove('selected'); enEl.classList.remove('selected');
+  ruEl.classList.add('matched'); enEl.classList.add('matched');
+  matched.push([ruEl,enEl]);
+  updateStatus(); drawLines(); sndGood();
+  if(matched.length===PIECES.length) finish();
+}
+function updateStatus(){
+  $('#matchStatus').textContent='Совпадений: '+matched.length+' / '+PIECES.length;
+  $('#errStatus').textContent='Ошибок: '+errors;
+}
+function fmtTime(ms){
+  const s=Math.round(ms/1000);
+  return Math.floor(s/60)+':' + String(s%60).padStart(2,'0');
+}
+function finish(){
+  finished=true;
+  const t=startTime?Date.now()-startTime:0;
+  setTimeout(()=>{
+    sndWin();
+    const stars = errors===0?3 : errors<=3?2 : 1;
+    $('#resStars').innerHTML=[1,2,3].map(i=>'<span class="star'+(i<=stars?' on':'')+'">★</span>').join('');
+    $('#resPairs').textContent=PIECES.length+' из '+PIECES.length;
+    $('#resErrors').textContent=errors;
+    $('#resTime').textContent=fmtTime(t);
+    $('#resMsg').textContent = stars===3 ? 'Идеальная партия! Настоящий гроссмейстер!'
+                        : stars===2 ? 'Отличная игра! Ещё чуть-чуть — и без ошибок!'
+                        : 'Хорошее начало! Потренируйся ещё — и всё получится!';
+    $('#overlay').classList.add('show');
+  },600);
+}
+function drawLines(){
+  const r=wrap.getBoundingClientRect();
+  svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+  svg.innerHTML='';
+  matched.forEach(([a,b])=>{
+    const ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    const x1=ra.right-r.left, y1=ra.top+ra.height/2-r.top;
+    const x2=rb.left-r.left,  y2=rb.top+rb.height/2-r.top;
+    const dx=Math.max(40,(x2-x1)*0.45);
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M '+x1+' '+y1+' C '+(x1+dx)+' '+y1+', '+(x2-dx)+' '+y2+', '+x2+' '+y2);
+    p.setAttribute('fill','none'); p.setAttribute('stroke','#c9a227');
+    p.setAttribute('stroke-width','4'); p.setAttribute('stroke-linecap','round');
+    svg.appendChild(p);
+    [[x1,y1],[x2,y2]].forEach(([x,y])=>{
+      const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',6);
+      c.setAttribute('fill','#c9a227'); c.setAttribute('stroke','#fbf7ea'); c.setAttribute('stroke-width','2');
+      svg.appendChild(c);
+    });
+  });
+}
+function buildMatch(){
+  colRu.innerHTML=''; colEn.innerHTML=''; matched=[]; errors=0;
+  startTime=null; finished=false; clearSel();
+  PIECES.forEach(p=>colRu.appendChild(itemEl(p,'ru')));
+  shuffle(PIECES.slice()).forEach(p=>colEn.appendChild(itemEl(p,'en')));
+  $('#overlay').classList.remove('show');
+  updateStatus();
+  requestAnimationFrame(drawLines);
+}
+$('#btnResetMatch').addEventListener('click',()=>{sndClick();buildMatch();});
+$('#btnAgain').addEventListener('click',()=>{sndClick();buildMatch();});
+$('#btnCloseModal').addEventListener('click',()=>{sndClick();$('#overlay').classList.remove('show');});
+window.addEventListener('resize',drawLines);
+buildMatch();
+</script>
+</body>
+</html>

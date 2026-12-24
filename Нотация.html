@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шахматная нотация — интерактивное задание</title>
+<style>
+  body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f7ee;margin:0;padding:20px;color:#333}
+  h1{text-align:center;color:#7cb564;font-style:italic;font-weight:600}
+  .boardWrap{display:flex;justify-content:center}
+  svg.board{max-width:860px;width:100%;background:#dff0f4;border-radius:8px}
+  .task{max-width:900px;margin:18px auto 10px;font-size:18px;text-align:center}
+  /* 8 карточек в ОДИН ряд */
+  .cards{display:flex;flex-wrap:nowrap;justify-content:center;gap:10px;max-width:1050px;margin:0 auto;overflow-x:auto;padding-bottom:6px}
+  .card{border:2px solid #e4a5a5;border-radius:6px;background:#fff;padding:5px 4px 8px;text-align:center;width:108px;flex:0 0 auto}
+  .card svg{width:96px;height:72px;display:block;margin:0 auto;border:1px solid #e4a5a5}
+  .card input{width:62px;margin-top:6px;font-size:18px;text-align:center;border:2px solid #ccc;border-radius:6px;padding:3px}
+  .card.ok input{border-color:#5cb85c;background:#eaf7ea}
+  .card.bad input{border-color:#d9534f;background:#fdeaea}
+  .card .fb{font-size:13px;height:16px;margin-top:3px}
+  .btns{text-align:center;margin:18px 0}
+  button{font-size:17px;padding:8px 18px;margin:0 6px;border:none;border-radius:8px;cursor:pointer;background:#7cb564;color:#fff}
+  button.sec{background:#a8c99a}
+  #score{text-align:center;font-size:18px;margin:8px;color:#c62828}
+  /* ИТОГОВОЕ ОКНО */
+  #overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50}
+  #overlay.open{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px 26px;max-width:460px;width:92%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+  .modal h2{margin:0 0 12px;color:#7cb564}
+  .res{padding:6px 10px;border-radius:8px;margin:5px 0;font-size:15px;text-align:left}
+  .res.good{background:#eaf7ea;color:#2e7d32}
+  .res.wrong{background:#fdeaea;color:#c62828}
+  #resTotal{font-size:19px;margin:12px 0;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Шахматная нотация</h1>
+
+<!-- СЦЕНА (определяется один раз, используется и для поля, и для фрагментов) -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<g id="scene">
+  <rect x="0" y="0" width="800" height="600" fill="#e6edc9"/>
+  <path d="M0,240 L100,300 L160,360 L220,420 L280,480 L340,540 L370,600 L0,600 Z" fill="#cfe8ef"/>
+  <g stroke="#b8dce6" stroke-width="3" fill="none">
+    <path d="M30,330 q10,6 20,0"/><path d="M60,400 q10,6 20,0"/><path d="M40,470 q10,6 20,0"/>
+    <path d="M110,440 q10,6 20,0"/><path d="M90,520 q10,6 20,0"/><path d="M150,560 q10,6 20,0"/>
+  </g>
+  <g fill="#b5d96a">
+    <path d="M60,390 a14,10 0 1 0 14,10 L60,390 Z"/><path d="M120,410 a14,10 0 1 0 14,10 L120,410 Z"/>
+    <path d="M90,460 a14,10 0 1 0 14,10 L90,460 Z"/><path d="M150,470 a14,10 0 1 0 14,10 L150,470 Z"/>
+    <path d="M160,500 a14,10 0 1 0 14,10 L160,500 Z"/><path d="M190,535 a14,10 0 1 0 14,10 L190,535 Z"/>
+  </g>
+  <circle cx="30" cy="380" r="8" fill="#f3c9d8"/><circle cx="30" cy="380" r="3" fill="#f7e39b"/>
+  <g stroke="#7aa05a" stroke-width="4">
+    <line x1="70" y1="260" x2="60" y2="330"/><line x1="95" y1="275" x2="85" y2="350"/>
+    <line x1="120" y1="290" x2="110" y2="365"/><line x1="145" y1="305" x2="135" y2="380"/>
+    <line x1="170" y1="320" x2="160" y2="395"/><line x1="195" y1="335" x2="185" y2="410"/>
+    <line x1="220" y1="350" x2="210" y2="425"/><line x1="245" y1="365" x2="235" y2="440"/>
+  </g>
+  <g fill="#8a6f52">
+    <rect x="146" y="300" width="9" height="26" rx="4"/><rect x="171" y="315" width="9" height="26" rx="4"/>
+    <rect x="121" y="272" width="9" height="26" rx="4"/>
+  </g>
+  <path d="M150,0 C160,80 172,160 186,240 C196,300 206,330 216,345 L176,345 C160,300 148,220 138,120 C133,60 136,20 138,0 Z" fill="#b98d68"/>
+  <path d="M150,60 L70,20 M160,40 L240,10" stroke="#b98d68" stroke-width="12"/>
+  <g fill="#a9cf7d"><ellipse cx="40" cy="25" rx="58" ry="40"/><ellipse cx="140" cy="18" rx="68" ry="38"/><ellipse cx="245" cy="28" rx="60" ry="38"/></g>
+  <path d="M290,55 L252,105 L272,105 L240,150 L340,150 L308,105 L328,105 Z" fill="#a8cf7f"/>
+  <g fill="#b7d78a"><ellipse cx="30" cy="70" rx="36" ry="34"/><ellipse cx="70" cy="62" rx="40" ry="36"/><ellipse cx="102" cy="74" rx="34" ry="30"/></g>
+  <g stroke="#8fbf6a" stroke-width="3" fill="none"><path d="M40,80 q6,6 12,0"/><path d="M70,76 q6,6 12,0"/><path d="M95,86 q6,6 12,0"/></g>
+  <ellipse cx="260" cy="592" rx="92" ry="36" fill="#9db8a0"/>
+  <g stroke="#7fa085" stroke-width="3" fill="none"><path d="M220,585 q6,6 12,0"/><path d="M260,595 q6,6 12,0"/><path d="M300,585 q6,6 12,0"/></g>
+  <g fill="#9cc46f">
+    <ellipse cx="762" cy="115" rx="34" ry="46"/>
+    <path d="M762,60 l8,16 h-16 Z"/><path d="M726,90 l16,8 -14,8 Z"/><path d="M798,90 l-16,8 14,8 Z"/>
+    <path d="M728,130 l16,-6 -10,14 Z"/><path d="M796,130 l-16,-6 10,14 Z"/>
+  </g>
+  <g stroke="#c8dfa0" stroke-width="5"><line x1="706" y1="60" x2="700" y2="140"/><line x1="718" y1="55" x2="713" y2="135"/><line x1="730" y1="58" x2="727" y2="138"/></g>
+  <g fill="#e8c9a0" stroke="#d9b48a" stroke-width="4" opacity="0.85">
+    <rect x="400" y="150" width="100" height="75"/><rect x="300" y="150" width="100" height="75"/><rect x="200" y="225" width="100" height="75"/>
+    <rect x="400" y="337" width="100" height="38"/><rect x="500" y="337" width="100" height="38"/><rect x="600" y="337" width="100" height="38"/><rect x="700" y="337" width="100" height="38"/>
+    <rect x="400" y="450" width="100" height="75"/><rect x="300" y="450" width="100" height="75"/><rect x="300" y="525" width="100" height="75"/>
+  </g>
+  <ellipse cx="260" cy="258" rx="55" ry="34" fill="#8fbf6a"/>
+  <rect x="254" y="212" width="12" height="34" fill="#8fbf6a"/><rect x="243" y="220" width="34" height="12" fill="#8fbf6a"/>
+  <ellipse cx="480" cy="38" rx="92" ry="42" fill="#fff" stroke="#555" stroke-width="2"/>
+  <circle cx="440" cy="92" r="9" fill="#fff" stroke="#555" stroke-width="2"/>
+  <circle cx="455" cy="78" r="6" fill="#fff" stroke="#555" stroke-width="2"/>
+  <g fill="#c49a76"><rect x="448" y="44" width="16" height="6"/><path d="M450,44 C452,32 456,28 456,24 C456,28 460,32 462,44 Z"/><circle cx="456" cy="20" r="6"/></g>
+  <path d="M472,44 q-10,10 -18,4" stroke="#555" stroke-width="2" fill="none"/>
+  <text x="500" y="48" font-size="24" fill="#333" font-family="sans-serif">?</text>
+  <g fill="#c49a76">
+    <ellipse cx="430" cy="146" rx="20" ry="7"/>
+    <path d="M415,146 C418,125 424,115 430,110 C436,115 442,125 445,146 Z"/>
+    <circle cx="430" cy="102" r="11"/><path d="M430,86 l6,10 h-12 Z"/>
+  </g>
+  <circle cx="426" cy="100" r="1.6" fill="#442"/><circle cx="434" cy="100" r="1.6" fill="#442"/>
+  <path d="M575,300 C575,270 580,255 590,248 L596,236 L602,246 C615,246 625,255 628,262 C630,268 626,272 620,272 C612,272 606,268 600,268 C592,268 588,280 588,300 Z" fill="#c49a76"/>
+  <ellipse cx="582" cy="298" rx="20" ry="7" fill="#c49a76"/><circle cx="606" cy="256" r="2" fill="#442"/>
+  <g fill="#c49a76">
+    <ellipse cx="350" cy="388" rx="26" ry="10"/>
+    <path d="M332,388 C336,360 342,346 350,340 C358,346 364,360 368,388 Z"/>
+    <circle cx="350" cy="330" r="12"/><rect x="347" y="306" width="6" height="16"/><rect x="342" y="310" width="16" height="5"/>
+  </g>
+  <path d="M362,352 q22,4 32,2" stroke="#c49a76" stroke-width="7" fill="none"/>
+  <circle cx="346" cy="328" r="1.6" fill="#442"/><circle cx="354" cy="328" r="1.6" fill="#442"/>
+  <g fill="#f2e4c0" stroke="#d9c69a" stroke-width="1.5">
+    <ellipse cx="450" cy="440" rx="24" ry="9"/>
+    <path d="M432,440 C436,414 442,402 450,396 C458,402 464,414 468,440 Z"/>
+    <circle cx="450" cy="388" r="12"/><path d="M450,372 l6,10 h-12 Z"/>
+  </g>
+  <path d="M436,410 q-24,-8 -36,-12" stroke="#f2e4c0" stroke-width="8" fill="none"/>
+  <circle cx="398" cy="397" r="6" fill="#f2e4c0" stroke="#d9c69a"/>
+  <circle cx="446" cy="386" r="1.6" fill="#665"/><circle cx="454" cy="386" r="1.6" fill="#665"/>
+  <g fill="#f2e4c0" stroke="#d9c69a" stroke-width="1.5">
+    <ellipse cx="760" cy="368" rx="26" ry="10"/>
+    <path d="M744,368 L748,322 L772,322 L776,368 Z"/>
+    <path d="M740,322 L740,302 L750,302 L750,310 L757,310 L757,302 L764,302 L764,310 L771,310 L771,302 L780,302 L780,322 Z"/>
+  </g>
+  <path d="M744,340 q-26,6 -40,5" stroke="#f2e4c0" stroke-width="8" fill="none"/>
+  <circle cx="702" cy="345" r="5" fill="#f2e4c0"/>
+  <ellipse cx="694" cy="345" rx="7" ry="5" fill="#8a6f52"/>
+  <circle cx="754" cy="330" r="1.8" fill="#665"/><circle cx="766" cy="330" r="1.8" fill="#665"/>
+  <g fill="#f2e4c0" stroke="#d9c69a" stroke-width="1.5">
+    <ellipse cx="700" cy="142" rx="28" ry="10"/>
+    <path d="M682,142 C686,112 692,98 700,92 C708,98 714,112 718,142 Z"/>
+    <circle cx="700" cy="82" r="12"/><rect x="697" y="58" width="6" height="16"/><rect x="692" y="62" width="16" height="5"/>
+  </g>
+  <circle cx="696" cy="80" r="1.6" fill="#665"/><circle cx="704" cy="80" r="1.6" fill="#665"/>
+  <g>
+    <line x1="700" y1="470" x2="716" y2="560" stroke="#8a6f52" stroke-width="4"/>
+    <path d="M700,520 q30,-14 34,26 q-24,10 -34,-26 Z" fill="#e8763a"/><circle cx="733" cy="543" r="7" fill="#fff"/>
+    <path d="M660,470 l10,-18 8,14 12,-16 8,20 q6,20 -18,26 q-26,-4 -20,-26 Z" fill="#e8763a"/>
+    <circle cx="668" cy="486" r="2" fill="#422"/><circle cx="684" cy="486" r="2" fill="#422"/>
+    <rect x="663" y="505" width="34" height="50" fill="#7fb6d9"/>
+    <g stroke="#fff" stroke-width="1.5"><line x1="663" y1="520" x2="697" y2="520"/><line x1="663" y1="535" x2="697" y2="535"/><line x1="675" y1="505" x2="675" y2="555"/><line x1="687" y1="505" x2="687" y2="555"/></g>
+    <rect x="668" y="555" width="10" height="30" fill="#e8763a"/><rect x="684" y="555" width="10" height="30" fill="#e8763a"/>
+    <ellipse cx="673" cy="588" rx="11" ry="5" fill="#e8763a"/><ellipse cx="690" cy="588" rx="11" ry="5" fill="#e8763a"/>
+    <path d="M665,512 q-16,-6 -22,-10" stroke="#e8763a" stroke-width="7" fill="none"/>
+  </g>
+  <g>
+    <g transform="translate(30,135)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+    <g transform="translate(480,120)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+    <g transform="translate(630,560)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+    <g transform="translate(560,190)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+    <g transform="translate(350,180)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+    <g transform="translate(620,470)"><line x1="0" y1="0" x2="0" y2="10" stroke="#7aa05a" stroke-width="2"/><circle cx="-4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="4" cy="-3" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-7" r="3.5" fill="#f3c9d8"/><circle cx="0" cy="-3" r="2.5" fill="#f7e39b"/></g>
+  </g>
+  <g stroke="#ffffff" stroke-width="2" opacity="0.8">
+    <line x1="100" y1="0" x2="100" y2="600"/><line x1="200" y1="0" x2="200" y2="600"/><line x1="300" y1="0" x2="300" y2="600"/><line x1="400" y1="0" x2="400" y2="600"/><line x1="500" y1="0" x2="500" y2="600"/><line x1="600" y1="0" x2="600" y2="600"/><line x1="700" y1="0" x2="700" y2="600"/>
+    <line x1="0" y1="75" x2="800" y2="75"/><line x1="0" y1="150" x2="800" y2="150"/><line x1="0" y1="225" x2="800" y2="225"/><line x1="0" y1="300" x2="800" y2="300"/><line x1="0" y1="375" x2="800" y2="375"/><line x1="0" y1="450" x2="800" y2="450"/><line x1="0" y1="525" x2="800" y2="525"/>
+  </g>
+</g>
+</defs>
+</svg>
+
+<div class="boardWrap">
+  <svg class="board" viewBox="-45 -10 860 655">
+    <use href="#scene"/>
+    <g font-family="sans-serif" font-size="26" fill="#444" text-anchor="middle">
+      <text x="-22" y="47">8</text><text x="-22" y="122">7</text><text x="-22" y="197">6</text><text x="-22" y="272">5</text>
+      <text x="-22" y="347">4</text><text x="-22" y="422">3</text><text x="-22" y="497">2</text><text x="-22" y="572">1</text>
+      <text x="50" y="632">a</text><text x="150" y="632">b</text><text x="250" y="632">c</text><text x="350" y="632">d</text>
+      <text x="450" y="632">e</text><text x="550" y="632">f</text><text x="650" y="632">g</text><text x="750" y="632">h</text>
+    </g>
+  </svg>
+</div>
+
+<p class="task">Найдите фрагмент и запишите под ним название шахматного поля.</p>
+<div class="cards" id="cards"></div>
+<div class="btns">
+  <button onclick="check()">Проверить</button>
+  <button class="sec" onclick="show()">Показать ответы</button>
+  <button class="sec" onclick="reset()">Сброс</button>
+</div>
+<div id="score"></div>
+
+<!-- ИТОГОВОЕ ОКНО РЕЗУЛЬТАТОВ -->
+<div id="overlay">
+  <div class="modal">
+    <h2>Результаты</h2>
+    <div id="resList"></div>
+    <div id="resTotal"></div>
+    <button onclick="closeModal()">Закрыть</button>
+    <button class="sec" onclick="reset()">Ещё раз</button>
+  </div>
+</div>
+
+<script>
+// 8 карточек: клетки, из которых вырезаны фрагменты
+const ANSWERS = ["a7","d3","b4","g1","g4","b1","e7","h7"];
+const COLS = "abcdefgh";
+const cardsBox = document.getElementById("cards");
+
+ANSWERS.forEach((ans,i)=>{
+  const x = COLS.indexOf(ans[0])*100, y = (8-+ans[1])*75;
+  const card = document.createElement("div");
+  card.className = "card"; card.id = "card"+i;
+  card.innerHTML =
+    `<svg viewBox="${x} ${y} 100 75"><use href="#scene"/></svg>
+     <input id="in${i}" maxlength="2" placeholder="__" autocomplete="off">
+     <div class="fb" id="fb${i}"></div>`;
+  cardsBox.appendChild(card);
+});
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function check(){
+  const vals = ANSWERS.map((_,i)=>document.getElementById("in"+i).value.trim().toLowerCase());
+  if(vals.some(v=>v==="")){
+    vals.forEach((v,i)=>{ if(v==="") document.getElementById("card"+i).className="card bad"; });
+    document.getElementById("score").textContent = "Сначала заполни все окошки!";
+    return;
+  }
+  let ok = 0, rows = [];
+  ANSWERS.forEach((ans,i)=>{
+    const good = vals[i] === ans;
+    if(good) ok++;
+    document.getElementById("card"+i).className = "card " + (good?"ok":"bad");
+    document.getElementById("fb"+i).textContent = good ? "✔" : "✘";
+    rows.push(`<div class="res ${good?'good':'wrong'}">Карточка ${i+1}: твой ответ «${esc(vals[i])}» — ` +
+              (good ? "верно ✔" : `неверно ✘ (правильно: ${ans})`) + `</div>`);
+  });
+  document.getElementById("resList").innerHTML = rows.join("");
+  document.getElementById("resTotal").textContent =
+    ok === ANSWERS.length ? `🎉 Отлично! Все ${ANSWERS.length} полей найдены!` : `Верно: ${ok} из ${ANSWERS.length}. Попробуй ещё раз!`;
+  document.getElementById("score").textContent = "";
+  document.getElementById("overlay").classList.add("open");
+}
+function show(){
+  ANSWERS.forEach((ans,i)=>{
+    document.getElementById("in"+i).value = ans;
+    document.getElementById("card"+i).className = "card ok";
+    document.getElementById("fb"+i).textContent = "✔";
+  });
+  document.getElementById("score").textContent = "Ответы: " + ANSWERS.join(", ");
+}
+function reset(){
+  closeModal();
+  ANSWERS.forEach((_,i)=>{
+    document.getElementById("in"+i).value = "";
+    document.getElementById("card"+i).className = "card";
+    document.getElementById("fb"+i).textContent = "";
+  });
+  document.getElementById("score").textContent = "";
+}
+function closeModal(){ document.getElementById("overlay").classList.remove("open"); }
+</script>
+</body>
+</html>

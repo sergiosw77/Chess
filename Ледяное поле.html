@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ледяная доска — шахматы для детей</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gold:#ffb300; --gold-l:#ffd75e; --coral:#ff5a5f; --mint:#3ecf8e; --sky:#6cc7ff;
+    --ink:#22304a; --paper:#fffdf4; --felt1:#2f6b52; --felt2:#1c4736;
+    --sq-light:#fbf0d3; --sq-dark:#4b9a6e;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{min-height:100%}
+  body{
+    font-family:'Nunito',sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 15% -10%, #1d6b57 0%, transparent 60%),
+      radial-gradient(900px 600px at 110% 20%, #14505f 0%, transparent 55%),
+      linear-gradient(160deg,#0e3b33,#0b2d2f 70%,#0a2528);
+    padding:28px 14px 60px; overflow-x:hidden;
+  }
+  .bgfx span{position:fixed; z-index:0; color:rgba(255,255,255,.055); user-select:none; pointer-events:none;
+    animation:drift ease-in-out infinite alternate;}
+  @keyframes drift{from{transform:translateY(-18px) rotate(-6deg)} to{transform:translateY(22px) rotate(7deg)}}
+
+  .card{
+    position:relative; z-index:1; max-width:1180px; margin:0 auto;
+    background:var(--paper); border-radius:28px; border-top:6px solid var(--gold);
+    box-shadow:0 30px 70px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.6) inset;
+    padding:22px 26px 26px; animation:cardIn .6s cubic-bezier(.3,1.3,.5,1) both;
+  }
+  @keyframes cardIn{from{opacity:0; transform:translateY(24px) scale(.985)} to{opacity:1; transform:none}}
+
+  .top{display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px}
+  .brand{display:flex; align-items:center; gap:14px}
+  .logo{width:56px;height:56px; display:grid; place-items:center; font-size:34px; color:#5b3a00;
+    background:linear-gradient(160deg,var(--gold-l),var(--gold)); border-radius:16px;
+    box-shadow:0 6px 0 #c98a00, 0 10px 18px rgba(0,0,0,.25); transform:rotate(-6deg)}
+  h1{font-family:'Baloo 2'; font-weight:800; font-size:clamp(26px,4vw,40px); line-height:1; letter-spacing:.5px}
+  h1 .ice{color:#1e86c8}
+  .tag{font-size:13px; font-weight:700; color:#6d7b6f; letter-spacing:.4px; margin-top:3px}
+  .top-right{display:flex; align-items:center; gap:10px}
+  .total-stars{font-family:'Baloo 2'; font-weight:800; background:#fff6dd; border:2px solid #ffd75e;
+    border-radius:999px; padding:8px 16px; font-size:16px; color:#7a5200}
+  .icon-btn{min-width:44px;height:44px; border-radius:12px; border:2px solid #d9e6dc; background:#fff; font-size:19px;
+    cursor:pointer; transition:.15s; padding:0 10px}
+  .icon-btn:hover{transform:translateY(-2px); border-color:var(--gold)}
+  .icon-btn.arm{background:#ffe3e3; border-color:var(--coral); animation:pop .3s}
+
+  .layout{display:grid; grid-template-columns:224px minmax(300px,1fr) 284px; gap:22px; grid-template-areas:"choose board mission"}
+  .chooser{grid-area:choose} .board-col{grid-area:board} .mission{grid-area:mission}
+
+  .side-label{font-family:'Baloo 2'; font-weight:800; font-size:16px; color:#2c5e4a; margin:12px 0 8px;
+    text-transform:uppercase; letter-spacing:1px}
+  .side-label:first-child{margin-top:0}
+
+  .chip{display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin-bottom:8px;
+    background:#fff; border:2px solid #e3ead9; border-radius:16px; padding:8px 12px; cursor:pointer;
+    transition:.18s; font-family:'Nunito'}
+  .chip:hover{transform:translateY(-2px); border-color:#b9d8c4; box-shadow:0 8px 16px rgba(30,80,60,.12)}
+  .chip.active{border-color:var(--gold); background:#fff8e2; box-shadow:0 8px 18px rgba(200,150,0,.18)}
+  .chip-glyph{font-size:30px; line-height:1; color:#20304f; text-shadow:0 0 8px rgba(140,215,255,.7)}
+  .chip b{display:block; font-size:15px}
+  .chip .par{font-size:11px; font-weight:800; color:#8aa08e}
+  .chip-stars{margin-left:auto; font-size:12px; font-weight:900; color:#c98a00; min-width:34px; text-align:right}
+
+  .maps{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .map-btn{position:relative; background:#fff; border:2px solid #e3ead9; border-radius:14px; padding:8px 4px 7px;
+    cursor:pointer; transition:.18s; font-family:'Nunito'; text-align:center}
+  .map-btn:hover{transform:translateY(-2px); border-color:#b9d8c4}
+  .map-btn.active{border-color:var(--gold); background:#fff8e2; box-shadow:0 6px 14px rgba(200,150,0,.2)}
+  .map-btn b{font-family:'Baloo 2'; font-size:20px; line-height:1; display:block; color:#2c5e4a}
+  .map-diff{display:block; font-size:10px; color:#c99a1e; letter-spacing:1px; margin-top:2px}
+  .map-par{display:block; font-size:10px; font-weight:800; color:#8aa08e}
+  .map-stars{display:block; font-size:11px; min-height:14px; margin-top:1px}
+
+  .legend{margin-top:16px; background:#f2f7ee; border-radius:14px; padding:12px; font-size:12.5px; font-weight:700; color:#4b5d4f}
+  .lg{display:flex; align-items:center; gap:8px; margin:5px 0}
+  .sw{width:20px;height:20px;border-radius:6px; display:grid; place-items:center; font-size:13px; flex:none}
+  .sw-danger{background:repeating-linear-gradient(45deg, rgba(255,69,58,.6) 0 4px, rgba(255,69,58,.25) 4px 8px);
+    box-shadow:inset 0 0 0 2px rgba(255,69,58,.6)}
+  .sw-dot{background:radial-gradient(circle at 35% 30%, #ffe89a, var(--gold)); border-radius:50%}
+
+  .board-frame{position:relative; display:grid; grid-template-columns:22px 1fr; grid-template-rows:1fr 22px; gap:4px;
+    padding:16px; border-radius:22px;
+    background:linear-gradient(160deg,var(--felt1),var(--felt2));
+    box-shadow:0 24px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18)}
+  .ranks{grid-area:1/1; display:flex; flex-direction:column}
+  .files{grid-area:2/2; display:flex}
+  .ranks span,.files span{flex:1; display:grid; place-items:center; font-family:'Baloo 2'; font-weight:700;
+    font-size:12px; color:#ffe9a8; opacity:.9}
+  .board{grid-area:1/2; position:relative; display:grid; grid-template-columns:repeat(8,1fr);
+    aspect-ratio:1/1; max-width:560px; width:100%; margin:0 auto; border-radius:10px; overflow:hidden;
+    box-shadow:0 0 0 3px rgba(0,0,0,.28), inset 0 0 24px rgba(0,0,0,.18)}
+  /* полоска-таймер показа битых полей */
+  .peekbar{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:min(58%,300px); height:9px;
+    background:rgba(0,0,0,.4); border-radius:99px; z-index:4; display:none; overflow:hidden;
+    box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .peekbar.on{display:block}
+  .peekbar-fill{height:100%; width:100%; border-radius:99px;
+    background:linear-gradient(90deg,var(--gold-l),#ff8a5c)}
+  .peekbar.on .peekbar-fill{animation:peek 2s linear forwards}
+  @keyframes peek{from{width:100%} to{width:0}}
+
+  .sq{position:relative}
+  .sq.light{background:var(--sq-light)} .sq.dark{background:var(--sq-dark)}
+  .sq.danger::before{content:''; position:absolute; top:0; left:0; right:0; bottom:0; pointer-events:none;
+    background:repeating-linear-gradient(45deg, rgba(255,69,58,.55) 0 6px, rgba(255,69,58,.22) 6px 12px);
+    box-shadow:inset 0 0 0 3px rgba(255,69,58,.55)}
+  .board.hide-danger .sq.danger::before{display:none}
+  .sq.target{box-shadow:inset 0 0 0 3px #ffd34d, inset 0 0 20px rgba(255,211,77,.55)}
+  .sq.target::after{content:'⭐'; position:absolute; top:0; left:0; right:0; bottom:0; display:grid; place-items:center;
+    font-size:calc(var(--cell,56px)*.62); animation:starPulse 1.4s ease-in-out infinite;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); pointer-events:none; z-index:2}
+  @keyframes starPulse{0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.25) rotate(8deg)}}
+  .sq.home{box-shadow:inset 0 0 0 3px rgba(255,255,255,.55)}
+  .sq.legal{cursor:pointer}
+  .sq.legal:hover{box-shadow:inset 0 0 0 4px var(--gold-l), inset 0 0 22px rgba(255,200,40,.45)}
+  .dot{position:absolute; top:0; left:0; right:0; bottom:0; margin:auto; width:32%; height:32%; border-radius:50%;
+    pointer-events:none; background:radial-gradient(circle at 35% 30%, #ffe89a, var(--gold));
+    box-shadow:0 0 0 4px rgba(255,196,0,.28), 0 3px 8px rgba(0,0,0,.35);
+    animation:dotIn .25s ease both, dotBreath 1.4s ease-in-out .25s infinite}
+  @keyframes dotIn{from{transform:scale(0)}}
+  @keyframes dotBreath{0%,100%{transform:scale(1)} 50%{transform:scale(1.14)}}
+  .trail{position:absolute; top:0; left:0; right:0; bottom:0; margin:auto; width:20%; height:20%; border-radius:50%;
+    pointer-events:none; background:rgba(255,214,90,.75); box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+  .trail-danger{background:rgba(255,110,100,.85); box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+  .pv{position:absolute; top:0; left:0; right:0; bottom:0; margin:auto; width:26%; height:26%; border-radius:50%;
+    pointer-events:none; background:radial-gradient(circle at 35% 30%, #fff6d8, #ffcf40); opacity:.95;
+    box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 2px 5px rgba(0,0,0,.3); animation:pvIn .18s both}
+  .pv-danger{background:radial-gradient(circle at 35% 30%, #ffd7d2, #ff6b5e);
+    box-shadow:0 0 0 2px rgba(255,140,130,.7), 0 2px 5px rgba(0,0,0,.3)}
+  @keyframes pvIn{from{transform:scale(0)}}
+  .sq.hint{box-shadow:inset 0 0 0 5px #7ef0c0; animation:hintGlow .9s ease-in-out infinite}
+  @keyframes hintGlow{50%{box-shadow:inset 0 0 0 5px #7ef0c0, inset 0 0 26px rgba(126,240,192,.8)}}
+  .sq.shake{animation:shake .32s}
+  @keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+  .layer{position:absolute; top:0; left:0; right:0; bottom:0; pointer-events:none}
+  .piece{position:absolute; width:12.5%; height:12.5%; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+    transition:transform .5s cubic-bezier(.3,1.35,.45,1); z-index:3}
+  .hg{font-size:calc(var(--cell,56px)*.8); line-height:1; color:#fff;
+    text-shadow:-2px -2px 0 #333, 2px -2px 0 #333, -2px 2px 0 #333, 2px 2px 0 #333, 0 6px 10px rgba(0,0,0,.45);
+    filter:drop-shadow(0 0 6px rgba(255,215,90,.55)); animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)} 50%{transform:translateY(-7%)}}
+  .piece.hop .hg{animation:hop .5s ease}
+  @keyframes hop{35%{transform:translateY(-24%) scale(1.15)}}
+  .frozen{position:absolute; top:0; left:0; right:0; bottom:0; display:grid; place-items:center; pointer-events:none}
+  .fg{font-size:calc(var(--cell,56px)*.74); line-height:1; color:#1d2c4e;
+    text-shadow:0 0 12px rgba(150,220,255,.95), 0 2px 3px rgba(0,0,0,.4); animation:shimmer 3.4s ease-in-out infinite}
+  @keyframes shimmer{50%{filter:brightness(1.35) drop-shadow(0 0 8px #9fdcff)}}
+  .flake{position:absolute; top:4%; right:4%; font-size:calc(var(--cell,56px)*.26);
+    filter:drop-shadow(0 0 4px #bfeaff); animation:flake 4s ease-in-out infinite}
+  @keyframes flake{50%{transform:rotate(20deg) scale(1.15)}}
+
+  .panel{background:#fff; border:2px solid #e7eddc; border-radius:18px; padding:16px;
+    box-shadow:0 8px 20px rgba(30,80,60,.08)}
+  .mission-head{display:flex; gap:12px; align-items:flex-start}
+  .mglyph{font-size:42px; line-height:1; color:#fff; flex:none;
+    text-shadow:-2px -2px 0 #333,2px -2px 0 #333,-2px 2px 0 #333,2px 2px 0 #333}
+  .mission-head h3{font-family:'Baloo 2'; font-size:19px; line-height:1.15}
+  .mission-head p{font-size:13.5px; font-weight:700; color:#5c6b60; margin-top:4px}
+  .route{margin-top:12px; text-align:center; font-family:'Baloo 2'; font-weight:800; font-size:19px;
+    background:#f2f8f0; border-radius:12px; padding:8px; color:#2c5e4a; letter-spacing:1px}
+  .stats{display:flex; gap:10px; margin-top:12px}
+  .stat{flex:1; background:#fff8e2; border:2px solid #ffe08a; border-radius:12px; text-align:center; padding:8px 4px}
+  .stat b{display:block; font-family:'Baloo 2'; font-size:26px; line-height:1; color:#a06a00}
+  .stat b.pop{animation:pop .3s}
+  @keyframes pop{40%{transform:scale(1.45)}}
+  .stat span{font-size:11px; font-weight:800; color:#8b7a4a; text-transform:uppercase; letter-spacing:1px}
+  .howmove{margin-top:12px; font-size:13px; font-weight:700; color:#3c4c56; background:#eef6fb;
+    border-radius:12px; padding:10px 12px; border-left:4px solid var(--sky)}
+  .controls{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
+  .btn{font-family:'Baloo 2'; font-weight:700; font-size:15px; border:none; border-radius:13px; padding:10px 15px;
+    cursor:pointer; transition:.15s; box-shadow:0 4px 0 rgba(0,0,0,.16)}
+  .btn:hover{transform:translateY(-2px)} .btn:active{transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.16)}
+  .btn-gold{background:linear-gradient(var(--gold-l),var(--gold)); color:#5b3a00}
+  .btn-ghost{background:#fff; color:#2c5e4a; border:2px solid #cfe0d3}
+  .switch-row{display:flex; align-items:center; gap:9px; margin-top:12px; font-size:13.5px; font-weight:800;
+    color:#4b5d4f; cursor:pointer; user-select:none}
+  .switch-row input{display:none}
+  .switch{width:44px; height:24px; background:#cdd8cc; border-radius:999px; position:relative; transition:.2s; flex:none}
+  .switch::after{content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%;
+    background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.3); transition:.2s}
+  .switch-row input:checked + .switch{background:var(--coral)}
+  .switch-row input:checked + .switch::after{left:23px}
+  .tip{margin-top:12px; font-size:12.5px; font-weight:700; color:#77857a}
+
+  footer{margin-top:20px; text-align:center; font-size:13px; font-weight:700; color:#6d7b6f}
+
+  .overlay{position:absolute; top:0; left:0; right:0; bottom:0; border-radius:22px; display:flex; align-items:center;
+    justify-content:center; background:rgba(9,31,25,.55); backdrop-filter:blur(3px); opacity:0; pointer-events:none;
+    transition:.3s; z-index:5; overflow:hidden}
+  .overlay.show{opacity:1; pointer-events:auto}
+  .confetti span{position:absolute; top:-24px; border-radius:3px; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .winbox{position:relative; background:var(--paper); border:3px solid var(--gold-l); border-radius:22px;
+    padding:26px 36px; text-align:center; max-width:340px; transform:scale(.7); transition:.35s cubic-bezier(.3,1.5,.5,1);
+    box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .overlay.show .winbox{transform:scale(1)}
+  .winbox h2{font-family:'Baloo 2'; font-weight:800; font-size:34px; color:#c98a00}
+  .wstars{margin:8px 0 4px; min-height:52px}
+  .wstars span{font-size:46px; color:#ddd6c2; display:inline-block}
+  .wstars span.on{color:var(--gold); animation:starPop .5s cubic-bezier(.3,1.8,.5,1) both;
+    filter:drop-shadow(0 3px 5px rgba(200,140,0,.4))}
+  .wstars span:nth-child(2){animation-delay:.25s} .wstars span:nth-child(3){animation-delay:.5s}
+  @keyframes starPop{from{transform:scale(0) rotate(-40deg)}}
+  .wtext{font-size:14.5px; font-weight:800; color:#5c6b60; margin-bottom:16px}
+  .wbtns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px); z-index:50;
+    background:#22304a; color:#fff; font-weight:800; font-size:15px; padding:12px 22px; border-radius:14px;
+    box-shadow:0 12px 30px rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:.25s}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr; grid-template-areas:"choose" "board" "mission"}
+    #chips{display:flex; flex-wrap:wrap; gap:8px}
+    .chip{width:auto; margin:0}
+    .chip-stars{display:none}
+    .maps{max-width:320px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bgfx" aria-hidden="true">
+  <span style="top:4%; left:3%; font-size:170px; animation-duration:11s">♞</span>
+  <span style="top:55%; left:-2%; font-size:220px; animation-duration:14s">♛</span>
+  <span style="top:8%; right:5%; font-size:150px; animation-duration:9s">♜</span>
+  <span style="bottom:6%; right:2%; font-size:190px; animation-duration:13s">♝</span>
+  <span style="bottom:14%; left:38%; font-size:120px; animation-duration:16s">♚</span>
+  <span style="top:36%; right:22%; font-size:100px; animation-duration:10s">♟</span>
+</div>
+
+<main class="card">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">♞</div>
+      <div>
+        <h1>ЛЕДЯНАЯ <span class="ice">ДОСКА</span></h1>
+        <p class="tag">доведи фигуру до ⭐ · запомни битые поля — видны только 2 секунды!</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="total-stars" id="totalStars">⭐ 0 / 45</div>
+      <button class="icon-btn" id="wipeBtn" title="Сбросить прогресс">🗑</button>
+      <button class="icon-btn" id="soundBtn" title="Звук">🔊</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="chooser">
+      <h2 class="side-label">Фигура</h2>
+      <div id="chips"></div>
+      <h2 class="side-label">Карта</h2>
+      <div class="maps" id="maps"></div>
+      <div class="legend">
+        <div class="lg"><span class="sw sw-danger"></span> битое поле — стой!</div>
+        <div class="lg"><span class="sw sw-dot"></span> сюда можно пойти</div>
+        <div class="lg"><span class="sw">⭐</span> цель пути</div>
+        <div class="lg"><span class="sw">❄</span> фигура заморожена</div>
+      </div>
+    </aside>
+
+    <section class="board-col">
+      <div class="board-frame">
+        <div class="peekbar" id="peekbar"><div class="peekbar-fill"></div></div>
+        <div class="ranks" id="ranks"></div>
+        <div class="board" id="board"></div>
+        <div class="files" id="files"></div>
+        <div class="overlay" id="overlay">
+          <div class="confetti" id="confetti"></div>
+          <div class="winbox">
+            <h2>Победа! 🎉</h2>
+            <div class="wstars" id="wstars"><span>★</span><span>★</span><span>★</span></div>
+            <p class="wtext" id="wtext"></p>
+            <div class="wbtns">
+              <button class="btn btn-ghost" id="againBtn">⟳ Ещё раз</button>
+              <button class="btn btn-gold" id="nextBtn">Дальше →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="mission">
+      <div class="panel">
+        <div class="mission-head">
+          <span class="mglyph" id="mGlyph">♘</span>
+          <div><h3 id="mTitle">Миссия</h3><p id="mStory"></p></div>
+        </div>
+        <div class="route" id="mRoute"></div>
+        <div class="stats">
+          <div class="stat"><b id="movesCount">0</b><span>ходов</span></div>
+          <div class="stat"><b id="parCount">0</b><span>норма</span></div>
+        </div>
+        <div class="howmove" id="howMove"></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="undoBtn">↩ Отменить</button>
+        <button class="btn btn-ghost" id="resetBtn">⟳ Заново</button>
+        <button class="btn btn-gold" id="hintBtn">💡 Подсказка</button>
+        <button class="btn btn-ghost" id="peekBtn">👁 Поля 2с</button>
+        <label class="switch-row">
+          <input type="checkbox" id="dangerToggle" checked autocomplete="off">
+          <span class="switch"></span>Показывать битые поля
+        </label>
+      </div>
+      <p class="tip">❄ Замороженные фигуры не ходят, но бьют! Красные поля видны 2 секунды — запомни их. Проезжать красные можно, останавливаться — нельзя. Наведи курсор на точку, чтобы увидеть маршрут.</p>
+    </aside>
+  </div>
+
+  <footer>Нажми на золотую точку, чтобы сходить. Пройди карту за норму и получи 3 звезды!</footer>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const FILES='abcdefgh';
+const GL={pawn:'\u265F',knight:'\u265E',bishop:'\u265D',rook:'\u265C',queen:'\u265B',king:'\u265A'};
+const KOFF=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const ALLD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const DIRS={bishop:ALLD.slice(4), rook:ALLD.slice(0,4), queen:ALLD};
+
+const PIECES={
+  bishop:{name:'Слон', glyph:'♝', hero:'♗', how:'Слон скользит по диагоналям — всегда по полям одного цвета.'},
+  rook:{name:'Ладья', glyph:'♜', hero:'♖', how:'Ладья ездит по прямым: вперёд, назад, вправо и влево.'},
+  queen:{name:'Ферзь', glyph:'♛', hero:'♕', how:'Ферзь — самая сильная фигура: ходит и по прямым, и по диагоналям.'},
+  knight:{name:'Конь', glyph:'♞', hero:'♘', how:'Конь ходит буквой «Г» и умеет перепрыгивать фигуры!'},
+  king:{name:'Король', glyph:'♚', hero:'♔', how:'Король ходит на одну клеточку в любую сторону. Береги его!'}
+};
+const PIECE_ORDER=['bishop','rook','queen','knight','king'];
+
+/* ── карты: фигур стало больше, маршруты проверены ── */
+const MAPS={
+  bishop:[
+    {start:'c1',target:'h6',par:3,diff:1,
+     story:'Разминка! Три диагонали до звезды, красные поля обходим стороной.',
+     frozen:[{t:'pawn',at:'f4'},{t:'king',at:'a8'},{t:'knight',at:'g1'},{t:'pawn',at:'h3'},{t:'bishop',at:'b1'}]},
+    {start:'c1',target:'h8',par:4,diff:2,
+     story:'Красные поля перекрыли почти все пути. Найди цепочку диагоналей!',
+     frozen:[{t:'pawn',at:'e3'},{t:'pawn',at:'f6'},{t:'pawn',at:'h4'},{t:'king',at:'a6'},
+             {t:'knight',at:'g1'},{t:'pawn',at:'g2'},{t:'bishop',at:'b1'},{t:'pawn',at:'a2'}]},
+    {start:'h1',target:'b7',par:6,diff:3,
+     story:'Ледяная змейка! Длинный обходной путь — шесть точных ходов.',
+     frozen:[{t:'pawn',at:'e6'},{t:'knight',at:'g8'},{t:'king',at:'h8'},{t:'pawn',at:'b3'},{t:'knight',at:'c6'},
+             {t:'pawn',at:'h4'},{t:'knight',at:'f1'},{t:'bishop',at:'a1'}]}
+  ],
+  rook:[
+    {start:'a1',target:'h1',par:3,diff:1,
+     story:'Прямые дороги — но впереди стена. Объезжай её сверху!',
+     frozen:[{t:'knight',at:'e1'},{t:'king',at:'c8'},{t:'pawn',at:'d6'},{t:'pawn',at:'f6'},
+             {t:'knight',at:'a8'},{t:'pawn',at:'a6'}]},
+    {start:'a1',target:'h8',par:4,diff:2,
+     story:'Красные стены и два коня на страже. Найди коридор наверх!',
+     frozen:[{t:'pawn',at:'f2'},{t:'king',at:'e8'},{t:'knight',at:'b6'},{t:'knight',at:'a5'},
+             {t:'pawn',at:'g2'},{t:'pawn',at:'h2'},{t:'knight',at:'g3'},{t:'bishop',at:'a7'}]},
+    {start:'a1',target:'h8',par:6,diff:3,
+     story:'Большой ледяной лабиринт! Только один путь ведёт к звезде.',
+     frozen:[{t:'pawn',at:'f2'},{t:'pawn',at:'e5'},{t:'knight',at:'e8'},{t:'king',at:'a7'},
+             {t:'pawn',at:'g2'},{t:'knight',at:'d8'},{t:'pawn',at:'h3'},{t:'pawn',at:'h2'},
+             {t:'pawn',at:'b4'},{t:'pawn',at:'a4'},{t:'knight',at:'b5'}]}
+  ],
+  queen:[
+    {start:'a1',target:'h8',par:2,diff:1,
+     story:'Ферзь умеет всё! Обойди ловушку по краю доски.',
+     frozen:[{t:'pawn',at:'d4'},{t:'knight',at:'e1'},{t:'pawn',at:'g3'},{t:'pawn',at:'h3'},{t:'knight',at:'g5'}]},
+    {start:'h1',target:'a8',par:4,diff:2,
+     story:'Кони и пешки закрыли все лазейки. Проложи маршрут по свободным линиям!',
+     frozen:[{t:'knight',at:'e1'},{t:'king',at:'c1'},{t:'pawn',at:'a5'},{t:'knight',at:'g8'},
+             {t:'pawn',at:'f4'},{t:'pawn',at:'b4'},{t:'knight',at:'e2'},{t:'pawn',at:'f2'}]},
+    {start:'h1',target:'a8',par:6,diff:3,
+     story:'Долгий обходной путь — шесть ходов через всю доску!',
+     frozen:[{t:'pawn',at:'f3'},{t:'pawn',at:'c6'},{t:'knight',at:'e1'},{t:'king',at:'f8'},{t:'pawn',at:'a3'},
+             {t:'pawn',at:'f2'},{t:'pawn',at:'b6'},{t:'pawn',at:'a6'},{t:'knight',at:'g2'}]}
+  ],
+  knight:[
+    {start:'b1',target:'e4',par:2,diff:1,
+     story:'Два прыжка до цели. Не наступай на красное!',
+     frozen:[{t:'pawn',at:'e3'},{t:'king',at:'g1'},{t:'pawn',at:'a3'},{t:'pawn',at:'g4'},{t:'knight',at:'a5'}]},
+    {start:'a1',target:'g4',par:5,diff:2,
+     story:'Прямой прыжок закрыт! Скачи в обход — пять ходов.',
+     frozen:[{t:'knight',at:'f5'},{t:'king',at:'h1'},{t:'pawn',at:'b7'},{t:'pawn',at:'f4'},
+             {t:'knight',at:'h3'},{t:'king',at:'a8'}]},
+    {start:'b1',target:'g8',par:8,diff:3,
+     story:'Восемь точных прыжков! Каждый ход почти единственный.',
+     frozen:[{t:'pawn',at:'d4'},{t:'knight',at:'b3'},{t:'pawn',at:'b5'},{t:'pawn',at:'a5'},{t:'pawn',at:'e4'},
+             {t:'pawn',at:'f4'},{t:'knight',at:'h3'},{t:'knight',at:'h8'},{t:'pawn',at:'c7'},
+             {t:'knight',at:'c6'},{t:'knight',at:'e8'},{t:'pawn',at:'h5'},{t:'pawn',at:'b2'},
+             {t:'pawn',at:'g1'},{t:'pawn',at:'d7'},{t:'pawn',at:'h7'},{t:'king',at:'a8'}]}
+  ],
+  king:[
+    {start:'d1',target:'a4',par:3,diff:1,
+     story:'Короткая прогулка. Красные поля — как лужи, не наступи!',
+     frozen:[{t:'pawn',at:'c5'},{t:'pawn',at:'e5'},{t:'king',at:'h8'},{t:'pawn',at:'d2'},
+             {t:'pawn',at:'a2'},{t:'pawn',at:'a5'},{t:'knight',at:'g3'}]},
+    {start:'e1',target:'b4',par:4,diff:2,
+     story:'В центре лужа — обойди её слева или справа.',
+     frozen:[{t:'pawn',at:'e3'},{t:'knight',at:'h3'},{t:'king',at:'g8'},{t:'pawn',at:'a3'},
+             {t:'pawn',at:'d4'},{t:'pawn',at:'b5'},{t:'knight',at:'e6'}]},
+    {start:'e1',target:'b8',par:9,diff:3,
+     story:'Долгое путешествие через всё поле. Шаг за шагом, не спеши!',
+     frozen:[{t:'pawn',at:'a2'},{t:'pawn',at:'b3'},{t:'pawn',at:'d3'},{t:'pawn',at:'e3'},{t:'pawn',at:'d4'},
+             {t:'pawn',at:'c6'},{t:'knight',at:'c5'},{t:'knight',at:'e5'},{t:'knight',at:'g3'},{t:'king',at:'h1'},
+             {t:'pawn',at:'b7'},{t:'pawn',at:'f3'},{t:'knight',at:'a7'},{t:'bishop',at:'g2'}]}
+  ]
+};
+const lvlKey=(p,i)=>p+'-'+i;
+const TOTAL_STARS=PIECE_ORDER.length*3*3;
+const PEEK_MS=2000;
+
+const $=s=>document.querySelector(s);
+const norm=s=>FILES.indexOf(s[0])+','+parseInt(s[1]);
+const nm=k=>FILES[+k.split(',')[0]]+k.split(',')[1];
+const FR=k=>k.split(',').map(Number);
+
+let state={piece:'bishop',variant:0,hero:null,moves:0,history:[],won:false,danger:new Set(),occ:new Set(),legal:new Set(),passNote:false};
+let sqEls={},heroEl=null,progress={},toastTimer=null,peekTimer=null;
+try{progress=JSON.parse(localStorage.getItem('icechess4')||'{}');}catch(e){}
+
+/* ── звук ── */
+let AC=null,soundOn=true;
+function tone(f,d=.08,type='sine',g=.12,when=0){
+  if(!soundOn)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),v=AC.createGain(),t=AC.currentTime+when;
+    o.type=type;o.frequency.value=f;
+    v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(v);v.connect(AC.destination);o.start(t);o.stop(t+d+.03);
+  }catch(e){}
+}
+
+/* ── логика ── */
+function computeDanger(frozen,occ){
+  const danger=new Set();
+  const add=(f,r)=>{
+    if(!Number.isFinite(f)||!Number.isFinite(r)||f<0||f>7||r<1||r>8)return;
+    const k=f+','+r;
+    if(!occ.has(k))danger.add(k);
+  };
+  frozen.forEach(p=>{
+    const [f,r]=FR(p.at);
+    if(!Number.isFinite(f))return;
+    if(p.t==='pawn'){ add(f-1,r-1); add(f+1,r-1); }
+    else if(p.t==='knight'){ KOFF.forEach(o=>add(f+o[0],r+o[1])); }
+    else if(p.t==='king'){ ALLD.forEach(o=>add(f+o[0],r+o[1])); }
+    else{
+      DIRS[p.t].forEach(d=>{
+        let nf=f+d[0],nr=r+d[1];
+        while(nf>=0&&nf<8&&nr>=1&&nr<=8){
+          const k=nf+','+nr;
+          if(occ.has(k))break;
+          danger.add(k);
+          nf+=d[0]; nr+=d[1];
+        }
+      });
+    }
+  });
+  return danger;
+}
+function legalFrom(k){
+  const t=state.piece,[f,r]=FR(k),res=[];
+  const ok=(nf,nr)=>{
+    if(nf<0||nf>7||nr<1||nr>8)return false;
+    const n=nf+','+nr;
+    return !state.occ.has(n)&&!state.danger.has(n);
+  };
+  if(t==='knight'){ KOFF.forEach(o=>{ if(ok(f+o[0],r+o[1])) res.push((f+o[0])+','+(r+o[1])); }); }
+  else if(t==='king'){ ALLD.forEach(o=>{ if(ok(f+o[0],r+o[1])) res.push((f+o[0])+','+(r+o[1])); }); }
+  else{
+    DIRS[t].forEach(d=>{
+      let nf=f+d[0],nr=r+d[1];
+      while(nf>=0&&nf<8&&nr>=1&&nr<=8){
+        const n=nf+','+nr;
+        if(state.occ.has(n))break;
+        if(!state.danger.has(n))res.push(n);
+        nf+=d[0]; nr+=d[1];
+      }
+    });
+  }
+  return res;
+}
+function squaresBetween(a,b){
+  const [f1,r1]=FR(a),[f2,r2]=FR(b),res=[];
+  const df=Math.sign(f2-f1),dr=Math.sign(r2-r1);
+  const straight=(df===0)||(dr===0), diag=Math.abs(f2-f1)===Math.abs(r2-r1)&&f1!==f2;
+  if(!straight&&!diag)return res;
+  let f=f1+df,r=r1+dr;
+  while(f!==f2||r!==r2){ res.push(f+','+r); f+=df; r+=dr; }
+  return res;
+}
+function bfs(start,goal){
+  const prev={[start]:null},q=[start];
+  while(q.length){
+    const c=q.shift();
+    if(c===goal){ const path=[]; let n=c; while(n){path.unshift(n);n=prev[n];} return path; }
+    legalFrom(c).forEach(n=>{ if(!(n in prev)){ prev[n]=c; q.push(n);} });
+  }
+  return null;
+}
+const starsFor=(m,p)=> m<=p?3 : m<=p+2?2 : 1;
+
+/* ── краткосрочный показ битых полей (2 с) ── */
+function startPeek(){
+  clearTimeout(peekTimer);
+  const board=$('#board'),bar=$('#peekbar'),tgl=$('#dangerToggle');
+  board.classList.remove('hide-danger');
+  tgl.checked=true;
+  bar.classList.remove('on'); void bar.offsetWidth; bar.classList.add('on');
+  peekTimer=setTimeout(()=>{
+    board.classList.add('hide-danger');
+    tgl.checked=false;
+    bar.classList.remove('on');
+  },PEEK_MS);
+}
+function cancelPeek(){ clearTimeout(peekTimer); $('#peekbar').classList.remove('on'); }
+
+/* ── превью маршрута при наведении ── */
+function clearPreview(){ document.querySelectorAll('.pv').forEach(el=>el.remove()); }
+function showPreview(k){
+  clearPreview();
+  if(state.won||!state.legal.has(k))return;
+  squaresBetween(state.hero,k).forEach(s=>{
+    const el=sqEls[s]; if(!el)return;
+    const d=document.createElement('span');
+    d.className='pv'+(state.danger.has(s)?' pv-danger':'');
+    el.appendChild(d);
+  });
+}
+
+/* ── рендер ── */
+function buildCoords(){
+  const rk=$('#ranks'),fl=$('#files');
+  for(let r=8;r>=1;r--){const s=document.createElement('span');s.textContent=r;rk.appendChild(s);}
+  FILES.split('').forEach(c=>{const s=document.createElement('span');s.textContent=c;fl.appendChild(s);});
+}
+function buildChips(){
+  const box=$('#chips'); box.innerHTML='';
+  PIECE_ORDER.forEach(p=>{
+    const m=PIECES[p],b=document.createElement('button');
+    b.className='chip'; b.dataset.p=p;
+    b.innerHTML=`<span class="chip-glyph">${m.glyph}</span>
+      <span><b>${m.name}</b><span class="par">3 карты</span></span>
+      <span class="chip-stars"></span>`;
+    b.addEventListener('click',()=>{ tone(500,.05,'triangle'); loadLevel(p,state.variant); });
+    box.appendChild(b);
+  });
+}
+function buildMaps(){
+  const box=$('#maps'); box.innerHTML='';
+  [0,1,2].forEach(i=>{
+    const b=document.createElement('button');
+    b.className='map-btn'; b.dataset.i=i;
+    b.innerHTML=`<b>${i+1}</b><span class="map-diff"></span><span class="map-par"></span><span class="map-stars"></span>`;
+    b.addEventListener('click',()=>{ tone(500,.05,'triangle'); loadLevel(state.piece,i); });
+    box.appendChild(b);
+  });
+}
+function updateSelectors(){
+  document.querySelectorAll('.chip').forEach(c=>{
+    const p=c.dataset.p;
+    c.classList.toggle('active',p===state.piece);
+    let sum=0; for(let i=0;i<3;i++)sum+=progress[lvlKey(p,i)]||0;
+    c.querySelector('.chip-stars').textContent=sum?('⭐'+sum):'';
+  });
+  document.querySelectorAll('.map-btn').forEach(b=>{
+    const i=+b.dataset.i,map=MAPS[state.piece][i];
+    b.classList.toggle('active',i===state.variant);
+    b.querySelector('.map-diff').textContent='★'.repeat(map.diff)+'☆'.repeat(3-map.diff);
+    b.querySelector('.map-par').textContent='≤'+map.par+' ходов';
+    const s=progress[lvlKey(state.piece,i)]||0;
+    b.querySelector('.map-stars').textContent=s?('⭐'.repeat(s)):'·';
+  });
+  const sum=Object.values(progress).reduce((a,b)=>a+b,0);
+  $('#totalStars').textContent=`⭐ ${sum} / ${TOTAL_STARS}`;
+  $('#nextBtn').textContent=nextLevelInfo().label;
+}
+function nextLevelInfo(){
+  if(state.variant<2)return{piece:state.piece,idx:state.variant+1,label:`Карта ${state.variant+2} →`};
+  const pi=(PIECE_ORDER.indexOf(state.piece)+1)%PIECE_ORDER.length;
+  return{piece:PIECE_ORDER[pi],idx:0,label:`${PIECES[PIECE_ORDER[pi]].name} →`};
+}
+function placeHero(anim=true){
+  const [f,r]=FR(state.hero);
+  if(!anim)heroEl.style.transition='none';
+  heroEl.style.transform=`translate(${f*100}%,${(8-r)*100}%)`;
+  if(!anim)requestAnimationFrame(()=>heroEl.style.transition='');
+}
+function paint(){
+  const targetK=norm(MAPS[state.piece][state.variant].target);
+  Object.entries(sqEls).forEach(([k,el])=>{
+    el.classList.toggle('danger',state.danger.has(k));
+    el.classList.toggle('target',k===targetK);
+    el.classList.toggle('home',k===state.hero);
+    el.classList.remove('hint');
+    el.querySelectorAll('.dot').forEach(d=>d.remove());
+    el.querySelectorAll('.pv').forEach(d=>d.remove());
+    const isLegal=!state.won&&state.legal.has(k);
+    el.classList.toggle('legal',isLegal);
+    if(isLegal&&k!==targetK){ const d=document.createElement('span'); d.className='dot'; el.appendChild(d); }
+  });
+}
+function refresh(){ state.legal=new Set(legalFrom(state.hero)); paint(); }
+
+function loadLevel(piece,idx){
+  const meta=PIECES[piece],map=MAPS[piece][idx];
+  state.piece=piece; state.variant=idx;
+  state.hero=norm(map.start); state.moves=0; state.history=[]; state.won=false; state.passNote=false;
+
+  const frozen=map.frozen.map(p=>({t:p.t, at:norm(p.at)}));
+  state.occ=new Set(frozen.map(p=>p.at));
+  state.danger=computeDanger(frozen,state.occ);
+
+  const board=$('#board'); board.innerHTML=''; sqEls={};
+  for(let r=8;r>=1;r--)for(let f=0;f<8;f++){
+    const k=f+','+r,d=document.createElement('div');
+    d.className='sq '+(((f+1)+r)%2?'light':'dark');
+    d.addEventListener('click',()=>onSquare(k));
+    d.addEventListener('mouseenter',()=>showPreview(k));
+    d.addEventListener('mouseleave',clearPreview);
+    board.appendChild(d); sqEls[k]=d;
+  }
+  const layer=document.createElement('div'); layer.className='layer'; board.appendChild(layer);
+  frozen.forEach(p=>{
+    const el=document.createElement('div'); el.className='frozen';
+    el.innerHTML=`<span class="fg">${GL[p.t]}</span><span class="flake">❄</span>`;
+    el.title='Замороженная фигура: не ходит, но бьёт красные поля';
+    sqEls[p.at].appendChild(el);
+  });
+  heroEl=document.createElement('div'); heroEl.className='piece';
+  heroEl.innerHTML=`<span class="hg">${meta.hero}</span>`;
+  heroEl.title='Это твоя фигура!';
+  heroEl.addEventListener('click',e=>{ e.stopPropagation(); hop(); });
+  layer.appendChild(heroEl);
+
+  $('#mGlyph').textContent=meta.hero;
+  $('#mTitle').textContent=`Миссия: ${meta.name} · карта ${idx+1}`;
+  $('#mStory').textContent=map.story;
+  $('#mRoute').textContent=`${nm(state.hero)}  ➜  ⭐ ${nm(norm(map.target))}`;
+  $('#howMove').textContent='💡 '+meta.how;
+  $('#movesCount').textContent='0'; $('#parCount').textContent=map.par;
+  $('#overlay').classList.remove('show'); $('#confetti').innerHTML='';
+  placeHero(false); refresh(); updateSelectors();
+  board.style.setProperty('--cell',board.clientWidth/8+'px');
+  startPeek(); /* битые поля видны 2 секунды */
+  toast(`Запомни битые поля! 👀 Веди ${meta.name.toLowerCase()}а к ⭐`);
+}
+
+/* ── взаимодействие ── */
+function onSquare(k){
+  if(state.won)return;
+  if(k===state.hero){ hop(); return; }
+  if(state.occ.has(k)){ err('Эта фигура заморожена ❄ — на её клетку не встать!',k); return; }
+  if(state.danger.has(k)){ err('Здесь останавливаться нельзя — поле бьют ❌',k); return; }
+  if(state.legal.has(k)){ move(k); return; }
+  err(`${PIECES[state.piece].name} так не ходит 🤔`,k);
+}
+function move(to){
+  const from=state.hero;
+  const crossed=squaresBetween(from,to);
+  const passedDanger=crossed.some(s=>state.danger.has(s));
+  const trailEls=[];
+  [from,...crossed].forEach(s=>{
+    const t=document.createElement('span');
+    t.className='trail'+(state.danger.has(s)?' trail-danger':'');
+    sqEls[s].appendChild(t); trailEls.push(t);
+  });
+  state.history.push({from,to,trailEls});
+  state.hero=to; state.moves++;
+  $('#movesCount').textContent=state.moves;
+  const mc=$('#movesCount'); mc.classList.remove('pop'); void mc.offsetWidth; mc.classList.add('pop');
+  placeHero(true); hop(true);
+  tone(430,.06,'sine',.1); tone(620,.08,'sine',.08,.06);
+  refresh();
+  if(passedDanger&&!state.passNote){
+    state.passNote=true;
+    setTimeout(()=>toast('Ты проехал битое поле! Проезжать можно, останавливаться — нет 😉'),550);
+  }
+  if(to===norm(MAPS[state.piece][state.variant].target))setTimeout(win,520);
+}
+function hop(silent){
+  heroEl.classList.remove('hop'); void heroEl.offsetWidth; heroEl.classList.add('hop');
+  if(!silent)tone(560,.06,'triangle',.1);
+}
+function err(msg,k){
+  toast(msg); tone(150,.18,'square',.07);
+  const el=sqEls[k]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+}
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2400);
+}
+function plural(n){ const d=n%10; return d===1&&n!==11?'ход':(d>=2&&d<=4&&(n<10||n>20)?'хода':'ходов'); }
+function win(){
+  state.won=true; refresh();
+  const meta=PIECES[state.piece],map=MAPS[state.piece][state.variant];
+  const stars=starsFor(state.moves,map.par);
+  const key=lvlKey(state.piece,state.variant);
+  progress[key]=Math.max(progress[key]||0,stars);
+  try{localStorage.setItem('icechess4',JSON.stringify(progress));}catch(e){}
+  $('#wtext').textContent=`${meta.name} · карта ${state.variant+1}: дошёл до ⭐ за ${state.moves} ${plural(state.moves)} (норма ${map.par})!`;
+  [...$('#wstars').children].forEach((s,i)=>s.classList.toggle('on',i<stars));
+  $('#overlay').classList.add('show');
+  confetti(80);
+  [523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.13,i*.14));
+  updateSelectors();
+}
+function confetti(n){
+  const box=$('#confetti'),colors=['#ffd75e','#ff5a5f','#3ecf8e','#6cc7ff','#fff','#ffb300'];
+  for(let i=0;i<n;i++){
+    const s=document.createElement('span');
+    s.style.left=Math.random()*100+'%';
+    s.style.background=colors[Math.random()*colors.length|0];
+    s.style.width=(6+Math.random()*7)+'px';
+    s.style.height=(8+Math.random()*9)+'px';
+    s.style.animationDuration=(2+Math.random()*2.5)+'s';
+    s.style.animationDelay=(Math.random()*.9)+'s';
+    box.appendChild(s);
+    setTimeout(()=>s.remove(),6000);
+  }
+}
+
+/* ── кнопки ── */
+$('#undoBtn').addEventListener('click',()=>{
+  if(!state.history.length||state.won)return;
+  const h=state.history.pop();
+  state.hero=h.from; state.moves--;
+  h.trailEls.forEach(el=>el.remove());
+  $('#movesCount').textContent=state.moves;
+  placeHero(true); refresh(); tone(300,.07);
+});
+$('#resetBtn').addEventListener('click',()=>{ tone(350,.06,'triangle'); loadLevel(state.piece,state.variant); });
+$('#hintBtn').addEventListener('click',()=>{
+  const path=bfs(state.hero,norm(MAPS[state.piece][state.variant].target));
+  if(!path){ toast('Пути нет?!'); return; }
+  tone(880,.09,'sine',.1);
+  sqEls[path[1]].classList.add('hint');
+  toast(`Подсказка: иди на ${nm(path[1])} 💡`);
+});
+$('#peekBtn').addEventListener('click',()=>{ tone(700,.06,'triangle'); startPeek(); });
+$('#againBtn').addEventListener('click',()=>{ tone(500,.05,'triangle'); loadLevel(state.piece,state.variant); });
+$('#nextBtn').addEventListener('click',()=>{ const nx=nextLevelInfo(); tone(500,.05,'triangle'); loadLevel(nx.piece,nx.idx); });
+
+/* сброс прогресса: двойное нажатие */
+let wipeArm=false,wipeTimer=null;
+$('#wipeBtn').addEventListener('click',()=>{
+  const btn=$('#wipeBtn');
+  if(!wipeArm){
+    wipeArm=true; btn.textContent='❗'; btn.classList.add('arm');
+    toast('Нажми ещё раз, чтобы стереть все звёзды');
+    clearTimeout(wipeTimer);
+    wipeTimer=setTimeout(()=>{ wipeArm=false; btn.textContent='🗑'; btn.classList.remove('arm'); },2600);
+    return;
+  }
+  wipeArm=false; btn.textContent='🗑'; btn.classList.remove('arm');
+  progress={};
+  try{localStorage.removeItem('icechess4');}catch(e){}
+  updateSelectors(); toast('Прогресс сброшен 🗑'); tone(300,.1,'square',.08);
+});
+
+/* ручной тумблер отменяет автоскрытие */
+$('#dangerToggle').addEventListener('change',()=>{
+  cancelPeek();
+  $('#board').classList.toggle('hide-danger',!$('#dangerToggle').checked);
+  tone(440,.05);
+});
+$('#soundBtn').addEventListener('click',e=>{
+  soundOn=!soundOn; e.target.textContent=soundOn?'🔊':'🔇'; if(soundOn)tone(660,.07);
+});
+
+/* ── старт ── */
+buildCoords(); buildChips(); buildMaps(); loadLevel('bishop',0);
+new ResizeObserver(()=>{ const b=$('#board'); b.style.setProperty('--cell',b.clientWidth/8+'px'); }).observe($('#board'));
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шахматная викторина для 6–11 классов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --felt:#23262f; --felt-d:#0d0e13;
+  --card:#fffdf4; --ink:#232a38;
+  --gold:#ffc531; --gold-d:#d99a00;
+  --coral:#ff5d6c; --green:#2fb46c; --blue:#37a4dd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% 18%,#383d4b,var(--felt) 55%,var(--felt-d));
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-conic-gradient(rgba(255,255,255,.04) 0 25%,rgba(0,0,0,.07) 0 50%) 0 0/140px 140px;}
+.floater{position:fixed;z-index:1;color:rgba(255,255,255,.08);user-select:none;pointer-events:none;animation:floaty linear infinite;}
+@keyframes floaty{from{transform:translateY(105vh) rotate(-10deg)}to{transform:translateY(-18vh) rotate(12deg)}}
+
+.topstrip{height:14px;position:relative;z-index:5;border-bottom:3px solid #060709;
+  background:repeating-conic-gradient(#f2ead6 0 25%,#1c1e24 0 50%) 0 0/28px 28px;}
+.top{max-width:1180px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5;}
+.logo{font-family:'Unbounded';font-weight:900;font-size:25px;color:#fff;display:flex;gap:12px;align-items:center;text-shadow:0 3px 0 rgba(0,0,0,.28);}
+.logo .knight{color:var(--gold);font-size:36px;display:inline-block;animation:bob 2.6s ease-in-out infinite;}
+.logo small{display:block;font-family:'Nunito';font-weight:800;font-size:13px;color:#d8cfb4;letter-spacing:1.5px;text-transform:uppercase;}
+#soundBtn{width:54px;height:54px;border-radius:15px;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);font-size:24px;cursor:pointer;transition:.2s;}
+#soundBtn:hover{transform:translateY(-3px) rotate(-5deg);background:rgba(255,255,255,.24);}
+
+.screen{display:none;max-width:1180px;margin:0 auto;padding:12px 28px 48px;position:relative;z-index:4;}
+.screen.active{display:block;animation:screenIn .55s cubic-bezier(.2,.9,.3,1.15);}
+@keyframes screenIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+button{user-select:none;}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px;}
+
+/* ---------- СТАРТ ---------- */
+.start-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;min-height:calc(100vh - 200px);}
+.badge{display:inline-block;font-weight:900;color:#2b1c00;background:var(--gold);padding:7px 18px;border-radius:999px;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.28);transform:rotate(-2deg);font-size:15px;}
+h1{font-family:'Unbounded';font-weight:900;color:#fff;font-size:clamp(38px,5vw,66px);line-height:1.05;margin:20px 0 16px;text-shadow:0 5px 0 rgba(0,0,0,.3);}
+h1 em{font-style:normal;color:var(--gold);display:block;}
+.lead{color:#d9d5c8;font-size:20px;font-weight:700;max-width:46ch;}
+.rules{list-style:none;margin:24px 0 8px;display:flex;flex-direction:column;gap:10px;}
+.rules li{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:#fff;font-weight:800;padding:10px 16px;border-radius:14px;width:max-content;font-size:17px;transform:rotate(-.6deg);transition:.2s;}
+.rules li:nth-child(2){transform:rotate(.7deg)}
+.rules li:hover{transform:rotate(0) translateX(8px);background:rgba(255,255,255,.18);}
+.btn-big{font-family:'Unbounded';font-weight:700;font-size:22px;color:#3a2a00;background:linear-gradient(#ffd76a,var(--gold));border:3px solid var(--ink);border-radius:20px;padding:18px 36px;cursor:pointer;letter-spacing:.4px;box-shadow:0 7px 0 var(--gold-d),0 14px 20px rgba(0,0,0,.3);transition:.15s;margin-top:22px;animation:pulse 1.8s infinite;}
+.btn-big:hover{transform:translateY(-3px);box-shadow:0 10px 0 var(--gold-d),0 18px 24px rgba(0,0,0,.35);animation:none;}
+.btn-big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold-d);}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.coach{display:flex;align-items:center;gap:14px;margin-top:30px;}
+.coach-face{width:68px;height:68px;flex:0 0 68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:40px;color:#5c3b00;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:bob 3s infinite;}
+.coach-bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:15px;padding:11px 15px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2);}
+.coach-bubble::before{content:'';position:absolute;left:-14px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--ink);}
+.coach-bubble::after{content:'';position:absolute;left:-8px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#fff;}
+
+.board-frame{background:linear-gradient(#96632f,#6b421d);padding:14px;border-radius:18px;border:3px solid #3c2410;box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.2);transform:rotate(2deg);width:min(420px,44vw);margin:0 auto;transition:transform .3s;}
+.board-frame:hover{transform:rotate(0) scale(1.02);}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border-radius:8px;overflow:hidden;border:3px solid #3c2410;}
+.cell{display:flex;align-items:center;justify-content:center;font-size:clamp(18px,3vw,34px);}
+.cell.l{background:#f2ead6}.cell.d{background:#383c46}
+.piece{display:inline-block;animation:pbob 2.8s ease-in-out infinite;}
+.piece.wp{color:#fffdf4;text-shadow:0 2px 0 #8a8060,0 3px 4px rgba(0,0,0,.4);}
+.piece.bp{color:#171920;text-shadow:0 2px 3px rgba(255,255,255,.15);}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ---------- ВИКТОРИНА ---------- */
+.quiz-grid{display:grid;grid-template-columns:270px 1fr;gap:34px;align-items:start;padding-top:12px;}
+.side{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.mascot{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));border:4px solid var(--ink);box-shadow:0 9px 0 rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;font-size:86px;color:#5c3b00;animation:bob 3s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:13px 15px;font-weight:800;font-size:15.5px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.22);min-height:70px;display:flex;align-items:center;justify-content:center;}
+.bubble::before{content:'';position:absolute;top:-16px;left:calc(50% - 9px);border:9px solid transparent;border-bottom-color:var(--ink);}
+.bubble::after{content:'';position:absolute;top:-10px;left:calc(50% - 6px);border:6px solid transparent;border-bottom-color:#fff;}
+.bubble.pop{animation:popIn .35s cubic-bezier(.2,1.5,.4,1);}
+.scorebox{background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.16);border-radius:16px;padding:13px 16px;width:100%;text-align:center;color:#fff;}
+.score-label{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;color:#d8cfb4;}
+.score-stars{display:flex;gap:3px;justify-content:center;font-size:21px;margin:7px 0 3px;flex-wrap:wrap;}
+#scoreNum{font-family:'Unbounded';font-weight:700;font-size:19px;color:var(--gold);}
+
+.p-head{display:flex;justify-content:space-between;align-items:center;color:#f2efe4;font-weight:900;font-size:18px;margin-bottom:12px;text-shadow:0 2px 0 rgba(0,0,0,.3);}
+#pScore{background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.16);padding:5px 14px;border-radius:999px;font-family:'Unbounded';font-size:16px;color:var(--gold);}
+#track{display:grid;grid-template-columns:repeat(20,1fr);gap:6px;margin-bottom:22px;}
+.step{height:44px;border-radius:9px;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:rgba(255,255,255,.5);transition:.3s;font-family:'Unbounded';}
+.step.done{background:var(--green);border-color:#1e7c49;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);}
+.step.fail{background:var(--coral);border-color:#c23a48;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.2);}
+.step.cur{background:var(--gold);border-color:var(--gold-d);color:#5c3b00;transform:translateY(-5px);box-shadow:0 6px 0 rgba(0,0,0,.25);animation:pbob 1.4s infinite;font-size:20px;}
+
+.qcard{background:var(--card);border:4px solid var(--ink);border-radius:22px;padding:34px 36px 28px;box-shadow:0 11px 0 rgba(0,0,0,.28);position:relative;overflow:hidden;}
+.qcard::before{content:'';position:absolute;top:0;left:0;right:0;height:13px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--gold) 0 50%) 0 0/26px 26px;}
+.qcard.nudge{animation:cardShake .45s;}
+@keyframes cardShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}45%{transform:translateX(8px)}70%{transform:translateX(-5px)}}
+.q-icon{width:88px;height:88px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:46px;margin:10px auto 4px;}
+.pop{animation:popIn .45s cubic-bezier(.2,1.5,.4,1);}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+#qText{font-family:'Unbounded';font-weight:700;font-size:clamp(19px,2.1vw,26px);text-align:center;margin:16px 8px 26px;line-height:1.4;}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.ans{display:flex;align-items:center;gap:16px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:16px 18px;font-size:28px;line-height:1.25;font-weight:800;font-family:'Nunito';text-align:left;cursor:pointer;box-shadow:0 5px 0 rgba(36,48,56,.85);transition:transform .12s,box-shadow .12s,background .25s;}
+.ans .key{flex:0 0 46px;height:46px;border-radius:12px;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;font-family:'Unbounded';}
+.ans:nth-child(1) .key{background:var(--gold)}
+.ans:nth-child(2) .key{background:#9fd9f5}
+.ans:nth-child(3) .key{background:#ffb3bb}
+.ans:nth-child(4) .key{background:#a9ecc4}
+.ans:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 0 rgba(36,48,56,.85);background:#fffbe6;}
+.ans:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 rgba(36,48,56,.85);}
+.ans:disabled{cursor:default;}
+.ans.correct{background:#d9f7e3;border-color:#1e7c49;box-shadow:0 5px 0 #1e7c49;}
+.ans.correct .key{background:var(--green);color:#fff;border-color:#1e7c49;}
+.ans.wrong{background:#ffe0e3;border-color:#c23a48;box-shadow:0 5px 0 #c23a48;animation:shake .4s;}
+.ans.dim{opacity:.5;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.fact{display:none;margin-top:22px;background:#fff6d8;border:3px dashed var(--gold-d);border-radius:15px;padding:13px 16px;font-weight:700;font-size:16.5px;gap:10px;align-items:flex-start;}
+.fact.show{display:flex;animation:popIn .4s;}
+.fact-ico{font-size:22px;}
+.btn-next{display:none;margin:22px auto 0;font-family:'Unbounded';font-weight:700;font-size:19px;color:#fff;background:linear-gradient(#43d584,var(--green));border:3px solid var(--ink);border-radius:16px;padding:14px 34px;cursor:pointer;box-shadow:0 6px 0 #1e7c49;transition:.15s;}
+.btn-next.show{display:block;animation:popIn .35s;}
+.btn-next:hover{transform:translateY(-3px);box-shadow:0 9px 0 #1e7c49;}
+.btn-next:active{transform:translateY(3px);box-shadow:0 2px 0 #1e7c49;}
+.kbd-hint{text-align:center;margin-top:16px;color:rgba(255,255,255,.55);font-weight:700;font-size:13.5px;}
+
+/* ---------- ФИНАЛ ---------- */
+.end-wrap{display:flex;justify-content:center;padding-top:4vh;}
+.end-card{background:var(--card);border:4px solid var(--ink);border-radius:26px;padding:38px 50px 40px;text-align:center;box-shadow:0 14px 0 rgba(0,0,0,.28);max-width:660px;width:100%;position:relative;overflow:hidden;}
+.end-card::before{content:'';position:absolute;top:0;left:0;right:0;height:13px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--gold) 0 50%) 0 0/26px 26px;}
+.end-parade{font-size:44px;letter-spacing:10px;margin:8px 0 4px;color:var(--ink);}
+.end-parade span{display:inline-block;animation:pbob 1.3s ease-in-out infinite;animation-delay:calc(var(--i)*.12s);}
+.medal{font-size:90px;line-height:1.2;animation:medalIn .9s cubic-bezier(.2,1.6,.4,1);}
+@keyframes medalIn{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+#endTitle{font-family:'Unbounded';font-weight:900;font-size:34px;margin-top:6px;}
+#endScore{font-family:'Unbounded';font-weight:900;font-size:48px;color:var(--green);margin:6px 0 2px;}
+.end-stars{font-size:54px;color:#ddd6c2;letter-spacing:8px;margin:2px 0 10px;}
+.end-stars span.on{color:var(--gold);text-shadow:0 3px 0 var(--gold-d);display:inline-block;animation:starPop .5s cubic-bezier(.2,1.7,.4,1);}
+@keyframes starPop{0%{transform:scale(0) rotate(-90deg)}100%{transform:scale(1)}}
+#endMsg{font-weight:800;font-size:18px;color:#5a6a70;max-width:40ch;margin:0 auto;}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;}
+
+@media (max-width:980px){
+  .start-grid{grid-template-columns:1fr;min-height:auto;gap:34px;padding-top:10px;}
+  .quiz-grid{grid-template-columns:1fr;}
+  .side{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;}
+  .mascot{width:90px;height:90px;font-size:50px;}
+  .bubble{flex:1;min-width:220px;}
+}
+</style>
+</head>
+<body>
+<div class="topstrip"></div>
+<canvas id="fx"></canvas>
+
+<header class="top">
+  <div class="logo"><span class="knight">♞</span><span>Шахматная викторина<small>для учеников 6–11 классов</small></span></div>
+  <button id="soundBtn" title="Включить/выключить звук">🔊</button>
+</header>
+
+<main>
+  <!-- ЭКРАН 1: СТАРТ -->
+  <section id="scr-start" class="screen active">
+    <div class="start-grid">
+      <div>
+        <span class="badge">♟ для 6–11 классов</span>
+        <h1>Шахматная <em>викторина</em></h1>
+        <p class="lead">Гроссмейстер Конь бросает вызов знатокам: тактика, стратегия, история чемпионов и тонкости правил. 20 вопросов для настоящих мастеров.</p>
+        <ul class="rules">
+          <li>♟ 20 вопросов экспертного уровня</li>
+          <li>📚 История чемпионов, термины, правила ФИДЕ</li>
+          <li>🔊 Включи звук — так интереснее!</li>
+        </ul>
+        <button id="startBtn" class="btn-big">Начать игру ▶</button>
+        <div class="coach">
+          <div class="coach-face">♞</div>
+          <div class="coach-bubble">Привет! Я Гроссмейстер Конь. Покажи, чему тебя научили!</div>
+        </div>
+      </div>
+      <div class="board-frame"><div id="deco-board" class="board"></div></div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 2: ВОПРОСЫ -->
+  <section id="scr-quiz" class="screen">
+    <div class="quiz-grid">
+      <aside class="side">
+        <div class="mascot">♞</div>
+        <div class="bubble" id="bubble">Твой ход, гроссмейстер!</div>
+        <div class="scorebox">
+          <div class="score-label">Твой счёт</div>
+          <div class="score-stars" id="scoreStars"></div>
+          <div id="scoreNum">0 из 20</div>
+        </div>
+      </aside>
+      <div>
+        <div class="p-head"><span id="qNum">Вопрос 1 из 20</span><span id="pScore">⭐ 0</span></div>
+        <div id="track"></div>
+        <div class="qcard" id="qcard">
+          <div class="q-icon" id="qIcon">♞</div>
+          <h2 id="qText"></h2>
+          <div class="answers" id="answers"></div>
+          <div class="fact" id="fact"><span class="fact-ico">💡</span><span id="factText"></span></div>
+          <button id="nextBtn" class="btn-next">Дальше →</button>
+        </div>
+        <div class="kbd-hint">Подсказка: можно нажимать клавиши 1–4, а «Дальше» — клавишей Enter</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН 3: ФИНАЛ -->
+  <section id="scr-end" class="screen">
+    <div class="end-wrap">
+      <div class="end-card">
+        <div class="end-parade" id="parade"></div>
+        <div class="medal" id="medal">🏆</div>
+        <h2 id="endTitle">Молодец!</h2>
+        <div id="endScore">0 из 20</div>
+        <div class="end-stars" id="endStars"></div>
+        <p id="endMsg"></p>
+        <button id="againBtn" class="btn-big">Играть ещё раз ↺</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+const POOL=[
+ {q:'Что такое ФИДЕ?',icon:'🌍',fact:'ФИДЕ основана в 1924 году в Париже. Её девиз — «Gens una sumus», «Мы — одна семья».',opts:['Международная шахматная федерация','Федерация интеллектуальных дуэлей','Итальянская лига дебютов','Формат интернет-турниров']},
+ {q:'Что измеряет рейтинг Эло?',icon:'📊',fact:'Профессор Арпад Эло придумал формулу в 1960-х. Сегодня её используют не только в шахматах.',opts:['Силу игры шахматиста','Скорость игры','Количество сыгранных партий','Возраст игрока']},
+ {q:'Кто стал первым советским чемпионом мира по шахматам?',icon:'🏆',fact:'Михаил Ботвинник победил в матч-турнире 1948 года и основал советскую шахматную школу.',opts:['Михаил Ботвинник','Александр Алехин','Василий Смыслов','Тигран Петросян']},
+ {q:'Кого называли «волшебником из Риги»?',icon:'✨',fact:'Михаил Таль — восьмой чемпион мира, гений комбинаций. Он завоевал титул всего в 23 года.',opts:['Михаила Таля','Магнуса Карлсена','Бобби Фишера','Анатолия Карпова']},
+ {q:'Кто был чемпионом мира с 2013 по 2023 год?',icon:'👑',fact:'Магнус Карлсен выиграл четыре матча подряд и отказался защищать титул в 2023 году.',opts:['Магнус Карлсен','Вишванатан Ананд','Фабиано Каруана','Дин Лижэнь']},
+ {q:'Кто выиграл матч за звание чемпиона мира в 2023 году?',icon:'🥇',fact:'Дин Лижэнь победил Яна Непомнящего на тай-брейке и стал первым китайским чемпионом мира.',opts:['Дин Лижэнь','Магнус Карлсен','Ян Непомнящий','Алиреза Фирузджа']},
+ {q:'Кто стала первой в истории чемпионкой мира среди женщин?',icon:'👑',fact:'Вера Менчик владела титулом с 1927 по 1944 год и успешно выступала в мужских турнирах.',opts:['Вера Менчик','Нона Гаприндашвили','Майя Чибурданидзе','Юдит Полгар']},
+ {q:'Что такое «фианкетто»?',icon:'♝',fact:'Слон на b2 или g2 «простреливает» всю доску — особенно мощный после рокировки.',opts:['Развитие слона на большую диагональ через ход пешкой','Ход конём в угол','Двойной шах','Рокировка в длинную сторону']},
+ {q:'Что такое «промежуточный ход» (цвишенцуг)?',icon:'⏳',fact:'От немецкого Zwischenzug. Часто промежуточный ход — шах или угроза, меняющая оценку позиции.',opts:['Неожиданный ход вместо ожидаемого взятия','Ход пешкой на два поля','Соглашение на ничью','Ход, сделанный по ошибке']},
+ {q:'Что такое «оппозиция»?',icon:'🆚',fact:'В пешечных окончаниях оппозиция часто решает исход всей партии.',opts:['Положение, когда короли стоят друг напротив друга','Атака ферзя и ладьи','Размен фигур','Мат в два хода']},
+ {q:'Что гласит «правило 50 ходов»?',icon:'50',fact:'Если 50 ходов подряд не было взятий и ходов пешками, игрок может потребовать ничью.',opts:['Партия может быть признана ничьей, если 50 ходов нет взятий и ходов пешками','На партию даётся ровно 50 минут','Игрок обязан сделать 50 ходов конём','Ладья не может стоять на линии дольше 50 ходов']},
+ {q:'Когда игрок может потребовать ничью по правилу троекратного повторения?',icon:'🔁',fact:'Учитывается не только ходы: важны также права на рокировку и взятие на проходе.',opts:['Если одна и та же позиция возникла трижды','Если игрок трижды предложил ничью','Если ферзь трижды объявил шах','Если партия длится три часа']},
+ {q:'Что такое «цейтнот»?',icon:'⏱️',fact:'От немецкого «нужда во времени». В цейтноте даже чемпионы случаются зевки.',opts:['Острая нехватка времени на обдумывание','Ничья по соглашению','Выход из дебюта','Потеря ферзя']},
+ {q:'Сколько времени даётся каждому игроку в блице по правилам ФИДЕ?',icon:'⚡',fact:'Блиц — не более 10 минут на игрока; рапид — более 10 и менее 60 минут.',opts:['10 минут или меньше','15 минут','30 минут','1 час']},
+ {q:'Как часто проводится Всемирная шахматная олимпиада?',icon:'🏟️',fact:'Командные соревнования стран проходят раз в два года, первая олимпиада состоялась в 1927 году.',opts:['Раз в два года','Каждый год','Раз в пять лет','Раз в четыре года']},
+ {q:'Какой первый ход делают чёрные в сицилианской защите?',icon:'🍋',fact:'Сицилианская защита — самый популярный ответ на 1.е4 на высшем уровне.',opts:['1…c5','1…e5','1…e6','1…d5']},
+ {q:'В честь кого названа испанская партия?',icon:'📜',fact:'Руй Лопес — испанский священник, автор одной из первых шахматных книг (XVI век).',opts:['В честь испанского шахматиста Руя Лопеса','В честь города в Испании','В честь итальянского гроссмейстера','В честь мата в три хода']},
+ {q:'Как начинается ферзевый гамбит?',icon:'♕',fact:'Белые предлагают пешку с4, чтобы захватить центр и быстро развить фигуры.',opts:['1.d4 d5 2.c4','1.e4 e5 2.Nf3','1.c4 e5','1.e4 c5 2.Nf3']},
+ {q:'Чем знаменита «бессмертная партия» Андерсен — Кизерицкий (1851)?',icon:'🎭',fact:'Андерсен отдал две ладьи, слона и ферзя, чтобы поставить мат тремя лёгкими фигурами.',opts:['Андерсен отдал ферзя и две ладьи ради мата','Она закончилась патом','В ней ни разу не объявили шах','Её сыграл шахматный автомат']},
+ {q:'Что такое «греческий подарок»?',icon:'🎁',fact:'Классическая схема: С:h7+ Кр:h7, Кg5+ и ферзь подключается к атаке на короля.',opts:['Типовая жертва слона на h7 с атакой на короля','Подарок сопернику в виде ферзя','Ничья в знак уважения','Жертва ладьи на a8']},
+ {q:'Что такое «мельница»?',icon:'🌀',fact:'Классический пример — партия Торре — Ласкер (1925): «мельница» выиграла ферзя.',opts:['Серия вскрытых шахов с постоянным взятием фигур','Вращение доски во время партии','Быстрый мат в три хода','Размен ладей']},
+ {q:'Что называют «батареей»?',icon:'🔋',fact:'Самая грозная батарея — ферзь и слон на одной диагонали, нацеленной на короля.',opts:['Две дальнобойные фигуры на одной линии или диагонали','Две пешки в центре','Пара коней','Ферзь и король рядом']},
+ {q:'Что такое «форпост»?',icon:'🏰',fact:'Конь на защищённом форпосте в центре становится настоящей «машиной времени» — его не прогнать.',opts:['Поле, защищённое пешкой, куда не могут попасть пешки соперника','Угол доски для короля','Пешка на седьмой горизонтали','Поле рядом с ферзём']},
+ {q:'Что такое «изоляни»?',icon:'🏝️',fact:'Изоляни даёт фигурам свободу в миттельшпиле, но в эндшпиле превращается в слабость.',opts:['Изолированная пешка на линии «d»','Две сдвоенные пешки','Пешка, дошедшая до конца','Пешка в центре без фигур']},
+ {q:'Что такое «слоны Хорвица»?',icon:'🔭',fact:'Названы в честь шахматиста Даниэля Хорвица (XIX век); такие слоны часто решают атаку на g7 и h7.',opts:['Два слона на соседних диагоналях, нацеленных на рокировку','Два слона разного цвета в эндшпиле','Пара слонов, которую нельзя разменять','Слоны, стоящие на первой горизонтали']},
+ {q:'Что такое «слабое превращение»?',icon:'⭐',fact:'Чаще всего это превращение в коня с шахом — эффектный удар и в этюдах, и в практических партиях.',opts:['Превращение пешки не в ферзя, а в другую фигуру','Превращение коня в слона','Отказ от превращения','Рокировка пешкой']},
+ {q:'Что значит «проиграть качество»?',icon:'⚖️',fact:'«Жертва качества» — типичный стратегический приём: ладья отдаётся за лёгкую фигуру и инициативу.',opts:['Отдать ладью за лёгкую фигуру','Проиграть две пешки','Отдать ферзя за ладью','Потерять темп']},
+ {q:'Что такое «профилактика»?',icon:'🛡️',fact:'Термин ввёл Арон Нимцович; настоящими виртуозами профилактики были Петросян и Карпов.',opts:['Предупреждение замыслов соперника заранее','Быстрая атака на короля','Размен ферзей','Продвижение крайних пешек']},
+ {q:'Чем знаменита нейросеть AlphaZero?',icon:'🤖',fact:'AlphaZero обучилась шахматам с нуля за несколько часов и в 2017 году победила Stockfish в матче.',opts:['Обыграла сильнейшую шахматную программу, обучившись с нуля','Написала учебник по шахматам','Стала чемпионом мира','Судит турниры онлайн']},
+ {q:'Кому принадлежит рекорд классического рейтинга — 2882?',icon:'📈',fact:'Магнус Карлсен достиг 2882 в 2014 году — это абсолютный рекорд в истории шахмат.',opts:['Магнусу Карлсену','Гарри Каспарову','Бобби Фишеру','Дин Лижэню']},
+ {q:'Что такое шахматный этюд?',icon:'🧩',fact:'В отличие от задач, этюд выглядит как реальное окончание: «Белые начинают и выигрывают» или «...и делают ничью».',opts:['Композиция с заданием «выиграть» или «сделать ничью»','Обязательное начало для новичков','Партия без ферзей','Упражнение на скорость']},
+];
+const NQ=20, LETTERS='АБВГ';
+const HINTS=['Оцени позицию внимательнее! 🧠','Здесь нужен точный расчёт! 🎯','Вспомни партии чемпионов! 🏆','Теория — твоё оружие! 📚','Твой ход, гроссмейстер! ♞'];
+const PRAISE=['Гроссмейстер Конь одобряет! ♞','Точность чемпиона! 🏆','Идеальный расчёт! 🎯','Высший пилотаж! ⭐','Чистая теория — браво! 📚'];
+const OOPS=['Мимо. Запомни этот нюанс! 💡','Сильный вопрос — разберём его! 📖','Не попал в клетку, но вывод ясен. 👀','Хороший уровень, но тут тоньше! 🔍'];
+
+/* ================= ЗВУК (Web Audio) ================= */
+let audioOn=true, actx=null;
+function ensureAudio(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}}
+function beep(f=600,t=0,d=.12,type='sine',v=.2,slide=null){
+  if(!audioOn||!actx)return;
+  const c=actx,o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;
+  o.type=type;o.frequency.setValueAtTime(f,s);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,s+d);
+  g.gain.setValueAtTime(.0001,s);
+  g.gain.exponentialRampToValueAtTime(v,s+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,s+d);
+  o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d+.06);
+}
+function noise(t=0,d=.8,v=.06,fq=2800){
+  if(!audioOn||!actx)return;
+  const c=actx,len=c.sampleRate*d,buf=c.createBuffer(1,len,c.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+  const src=c.createBufferSource();src.buffer=buf;
+  const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=.7;
+  const g=c.createGain();g.gain.setValueAtTime(v,c.currentTime+t);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);
+  src.connect(bp);bp.connect(g);g.connect(c.destination);src.start(c.currentTime+t);
+}
+const S={
+  click(){beep(760,0,.07,'triangle',.18);beep(1150,.02,.06,'sine',.1);},
+  correct(){[523.25,659.25,783.99].forEach((f,i)=>beep(f,i*.09,.14,'triangle',.22));beep(1046.5,.28,.34,'triangle',.24);beep(1568,.28,.34,'sine',.09);},
+  wrong(){beep(260,0,.2,'triangle',.17,180);beep(180,.18,.3,'triangle',.15,120);},
+  move(){beep(320,0,.16,'sine',.15,920);},
+  start(){[392,494,587,784].forEach((f,i)=>beep(f,i*.08,.1,'triangle',.2));beep(988,.34,.26,'triangle',.22);},
+  tick(i){beep(680+i*180,0,.09,'square',.1);},
+  fanfare(){
+    const m=[[523.25,0,.14],[523.25,.16,.14],[523.25,.32,.14],[659.25,.48,.3],[587.25,.82,.14],[659.25,.98,.14],[783.99,1.14,.6],[1046.5,1.14,.6]];
+    m.forEach(([f,t,d])=>beep(f,t,d,'triangle',.22));
+    m.forEach(([f,t,d])=>beep(f/2,t,d,'sine',.1));
+    noise(.45,1.5,.055,3000);noise(1.15,1.3,.045,2600);
+  }
+};
+
+/* ================= СОСТОЯНИЕ ================= */
+const $=s=>document.querySelector(s);
+let questions=[],idx=0,score=0,locked=false,results=[];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newRound(){
+  questions=shuffle([...POOL]).slice(0,NQ).map(q=>({q:q.q,icon:q.icon,fact:q.fact,
+    opts:shuffle(q.opts.map((t,i)=>({t,ok:i===0})))}));
+  idx=0;score=0;results=[];
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$('#'+id).classList.add('active');window.scrollTo({top:0});}
+function pop(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}
+function bubbleSay(t){const b=$('#bubble');b.textContent=t;pop(b);}
+
+/* ================= ИНТЕРФЕЙС ================= */
+const trackEl=$('#track');
+function buildTrack(){trackEl.innerHTML='';for(let i=0;i<NQ;i++){const d=document.createElement('div');d.className='step';d.textContent=i+1;trackEl.appendChild(d);}}
+function updateTrack(){[...trackEl.children].forEach((s,i)=>{
+  s.className='step';
+  if(results[i]!==undefined){s.classList.add(results[i]?'done':'fail');s.textContent=results[i]?'✓':'✗';}
+  else if(i===idx){s.classList.add('cur');s.textContent='♞';}
+  else s.textContent=i+1;});}
+function updateScore(){
+  $('#pScore').textContent='⭐ '+score;
+  $('#scoreNum').textContent=`${score} из ${NQ}`;
+  const w=$('#scoreStars');w.innerHTML='';
+  for(let i=0;i<NQ;i++){const s=document.createElement('span');s.textContent='♟';s.style.color=i<score?'var(--gold)':'rgba(255,255,255,.25)';w.appendChild(s);}
+}
+function showQ(){
+  locked=false;
+  const q=questions[idx];
+  $('#qNum').textContent=`Вопрос ${idx+1} из ${NQ}`;
+  const qi=$('#qIcon');
+  qi.textContent=q.icon;
+  qi.style.fontSize=q.icon.length>=3?'26px':'46px';
+  $('#qText').textContent=q.q;
+  pop(qi);pop($('#qText'));
+  const box=$('#answers');box.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='ans';
+    b.innerHTML=`<span class="key">${LETTERS[i]}</span><span>${o.t}</span>`;
+    b.addEventListener('click',()=>choose(b,i));
+    box.appendChild(b);
+  });
+  $('#fact').classList.remove('show');$('#nextBtn').classList.remove('show');
+  bubbleSay(HINTS[Math.floor(Math.random()*HINTS.length)]);
+  updateTrack();updateScore();
+}
+function choose(btn,i){
+  if(locked)return;locked=true;ensureAudio();S.click();
+  const q=questions[idx],ok=q.opts[i].ok;
+  const buttons=[...document.querySelectorAll('.ans')];
+  const correctIdx=q.opts.findIndex(o=>o.ok);
+  buttons.forEach(b=>b.disabled=true);
+  if(ok){
+    btn.classList.add('correct');score++;results.push(true);
+    S.correct();burstAt(btn);
+    bubbleSay(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+  }else{
+    btn.classList.add('wrong');buttons[correctIdx].classList.add('correct');
+    buttons.forEach((b,j)=>{if(j!==i&&j!==correctIdx)b.classList.add('dim');});
+    results.push(false);S.wrong();
+    const card=$('#qcard');card.classList.remove('nudge');void card.offsetWidth;card.classList.add('nudge');
+    bubbleSay(OOPS[Math.floor(Math.random()*OOPS.length)]);
+  }
+  updateTrack();updateScore();
+  setTimeout(()=>{
+    $('#factText').textContent=q.fact;$('#fact').classList.add('show');
+    const nb=$('#nextBtn');
+    nb.textContent=idx===NQ-1?'К результатам 🏁':'Дальше →';
+    nb.classList.add('show');nb.focus();
+  },ok?650:950);
+}
+$('#nextBtn').addEventListener('click',()=>{
+  ensureAudio();S.move();idx++;
+  if(idx>=NQ){endGame();return;}
+  $('#fact').classList.remove('show');$('#nextBtn').classList.remove('show');
+  showQ();
+});
+function tierOf(s){
+  if(s===NQ)return{medal:'🏆',title:'Гроссмейстерский класс!',msg:'Все 20 из 20! Такой эрудиции позавидует даже шахматный движок.'};
+  if(s>=NQ*.8)return{medal:'🥇',title:'Мастерский уровень!',msg:'Ты отлично знаешь историю, правила и тактику. До эталона один шаг!'};
+  if(s>=NQ*.6)return{medal:'🥈',title:'Уверенная игра!',msg:'Хорошая база! Осталось подтянуть тонкости — и вершина твоя.'};
+  if(s>=NQ*.4)return{medal:'🥉',title:'Есть над чем работать',msg:'Гроссмейстер Конь советует перечитать классику шахматной теории.'};
+  return{medal:'♟️',title:'Это разминка',msg:'Проигрыш — начало пути к мастерству. Возвращайся за реваншем!'};
+}
+function endGame(){
+  show('scr-end');
+  const t=tierOf(score);
+  $('#medal').textContent=t.medal;$('#endTitle').textContent=t.title;$('#endMsg').textContent=t.msg;
+  $('#endScore').textContent=`${score} из ${NQ}`;
+  const es=$('#endStars');es.innerHTML='';
+  const pct=score/NQ;
+  const n=pct>=.9?3:pct>=.6?2:pct>=.3?1:0;
+  for(let i=0;i<3;i++){const s=document.createElement('span');s.textContent='★';
+    if(i<n)setTimeout(()=>{s.classList.add('on');S.tick(i);},650+i*480);
+    es.appendChild(s);}
+  const p=$('#parade');p.innerHTML='';
+  '♜♞♝♛♚♝♞♜'.split('').forEach((g,i)=>{const s=document.createElement('span');s.textContent=g;s.style.setProperty('--i',i);p.appendChild(s);});
+  S.fanfare();rain(2600);
+}
+function startGame(){ensureAudio();S.start();newRound();buildTrack();show('scr-quiz');showQ();}
+$('#startBtn').addEventListener('click',startGame);
+$('#againBtn').addEventListener('click',startGame);
+$('#soundBtn').addEventListener('click',()=>{ensureAudio();audioOn=!audioOn;$('#soundBtn').textContent=audioOn?'🔊':'🔇';if(audioOn)S.click();});
+
+document.addEventListener('keydown',e=>{
+  if(!$('#scr-quiz').classList.contains('active'))return;
+  if(['1','2','3','4'].includes(e.key)){
+    const b=document.querySelectorAll('.ans')[+e.key-1];
+    if(b&&!b.disabled)b.click();
+  }
+  if(e.key==='Enter'&&$('#nextBtn').classList.contains('show'))$('#nextBtn').click();
+});
+
+/* ================= КОНФЕТТИ ================= */
+const cvs=$('#fx'),cx=cvs.getContext('2d');let pieces=[],raf=null;
+function sizeCvs(){cvs.width=innerWidth;cvs.height=innerHeight;}
+sizeCvs();addEventListener('resize',sizeCvs);
+const COLORS=['#ffc531','#ff5d6c','#2fb46c','#37a4dd','#ff9f1c','#ffffff','#8e5bd6'];
+function burstAt(el,n=30){
+  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=4+Math.random()*7;
+    pieces.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,g:.18,rot:Math.random()*6.3,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,h:4+Math.random()*5,c:COLORS[i%COLORS.length],life:80+Math.random()*40,shape:Math.random()<.3?'c':'r'});}
+  startFx();
+}
+function rain(ms){
+  const t0=performance.now();
+  const iv=setInterval(()=>{
+    for(let i=0;i<6;i++)pieces.push({x:Math.random()*cvs.width,y:-20,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.4,g:.05,rot:Math.random()*6.3,vr:(Math.random()-.5)*.25,w:7+Math.random()*7,h:5+Math.random()*6,c:COLORS[Math.floor(Math.random()*COLORS.length)],life:260,shape:Math.random()<.3?'c':'r'});
+    if(performance.now()-t0>ms)clearInterval(iv);
+  },50);
+  startFx();
+}
+function startFx(){if(!raf)raf=requestAnimationFrame(fxLoop);}
+function fxLoop(){
+  cx.clearRect(0,0,cvs.width,cvs.height);
+  pieces=pieces.filter(p=>p.y<cvs.height+40&&p.life>0);
+  pieces.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.vx*=.99;p.rot+=p.vr;p.life--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
+    if(p.shape==='c'){cx.beginPath();cx.arc(0,0,p.w/2,0,6.3);cx.fill();}
+    else cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    cx.restore();});
+  if(pieces.length)raf=requestAnimationFrame(fxLoop);
+  else{raf=null;cx.clearRect(0,0,cvs.width,cvs.height);}
+}
+
+/* ================= ДЕКОР ================= */
+function buildBoard(){
+  const bd=$('#deco-board'),row=['♜','♞','♝','♛','♚','♝','♞','♜'];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const cell=document.createElement('div');cell.className='cell '+(((r+c)%2)?'d':'l');
+    let p='';
+    if(r===0)p=row[c];else if(r===1)p='♟';else if(r===6)p='♟';else if(r===7)p=row[c];
+    if(p){const s=document.createElement('span');s.className='piece '+(r<2?'bp':'wp');s.textContent=p;s.style.animationDelay=(Math.random()*2.4).toFixed(2)+'s';cell.appendChild(s);}
+    bd.appendChild(cell);
+  }
+}
+function buildFloaters(){
+  const g=['♟','♞','♜','♝','♛','♚'];
+  for(let i=0;i<12;i++){
+    const s=document.createElement('span');s.className='floater';
+    s.textContent=g[Math.floor(Math.random()*g.length)];
+    s.style.left=Math.random()*96+'vw';
+    s.style.fontSize=(34+Math.random()*60)+'px';
+    s.style.opacity=(.05+Math.random()*.07).toFixed(2);
+    s.style.animationDuration=(26+Math.random()*30)+'s';
+    s.style.animationDelay=(-Math.random()*40)+'s';
+    document.body.appendChild(s);
+  }
+}
+buildBoard();buildFloaters();buildTrack();updateScore();
+</script>
+</body>
+</html>

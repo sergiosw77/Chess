@@ -10,8 +10,7 @@
     --gold:#ffb300; --gold-l:#ffd75e; --coral:#ff5a5f; --mint:#3ecf8e; --sky:#6cc7ff;
     --ink:#22304a; --paper:#fffdf4; --felt1:#2f6b52; --felt2:#1c4736;
     --sq-light:#fbf0d3; --sq-dark:#4b9a6e;
-    /* размер доски по умолчанию (планшет/небольшой экран) */
-    --bsize:min(560px, 100vw - 150px);
+    --bsize:min(560px, 100vw - 120px); /* запасной вариант до работы JS */
   }
   *{box-sizing:border-box; margin:0; padding:0}
   html{-webkit-text-size-adjust:100%}
@@ -54,7 +53,6 @@
   .icon-btn:hover{transform:translateY(-2px); border-color:var(--gold)}
   .icon-btn.arm{background:#ffe3e3; border-color:var(--coral); animation:pop .3s}
 
-  /* колонки сетки не распираются содержимым */
   .layout{display:grid; grid-template-columns:224px minmax(0,1fr) 284px; gap:22px; grid-template-areas:"choose board mission"}
   .chooser,.board-col,.mission{min-width:0}
   .chooser{grid-area:choose} .board-col{grid-area:board} .mission{grid-area:mission}
@@ -90,8 +88,8 @@
     box-shadow:inset 0 0 0 2px rgba(255,69,58,.6)}
   .sw-dot{background:radial-gradient(circle at 35% 30%, #ffe89a, var(--gold)); border-radius:50%}
 
-  /* рамка сжимается по размеру доски — координаты всегда вплотную к ней */
-  .board-frame{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:1fr auto;
+  /* рамка облегает доску: координаты всегда вплотную к ней */
+  .board-frame{position:relative; display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto;
     gap:4px; padding:16px; border-radius:22px; width:fit-content; max-width:100%; margin:0 auto;
     background:linear-gradient(160deg,var(--felt1),var(--felt2));
     box-shadow:0 24px 50px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18)}
@@ -222,12 +220,8 @@
     box-shadow:0 12px 30px rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:.25s; max-width:92vw; text-align:center}
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 
-  /* ══ ПК 1920×1080 и крупные экраны: доска подгоняется под высоту окна ══ */
-  @media (min-width:1100px){
-    :root{--bsize:min(620px, 100vw - 700px, 100vh - 330px)}
-  }
+  /* ══ ПК: крупнее шрифты и панели (доску размерует JS под окно) ══ */
   @media (min-width:1500px){
-    :root{--bsize:min(680px, 100vw - 820px, 100vh - 340px)}
     body{padding:36px 24px 60px}
     .card{max-width:1480px; padding:28px 34px 30px}
     .layout{grid-template-columns:258px minmax(0,1fr) 322px; gap:28px}
@@ -243,9 +237,8 @@
     .btn{font-size:16px}
   }
 
-  /* ══ планшеты и ниже: одна колонка ══ */
+  /* ══ планшеты и ниже ══ */
   @media (max-width:1080px){
-    :root{--bsize:min(560px, 100vw - 150px)}
     .layout{grid-template-columns:minmax(0,1fr); grid-template-areas:"choose" "board" "mission"}
     #chips{display:flex; flex-wrap:wrap; gap:8px}
     .chip{width:auto; margin:0; flex:0 1 auto}
@@ -254,7 +247,6 @@
 
   /* ══ смартфоны ══ */
   @media (max-width:720px){
-    :root{--bsize:min(520px, 100vw - 92px)}
     body{padding:10px 8px 36px}
     .bgfx{display:none}
     .card{padding:14px 12px 16px; border-radius:20px; border-top-width:4px}
@@ -267,14 +259,13 @@
     .icon-btn{min-width:40px;height:40px;font-size:17px;border-radius:10px}
     .layout{gap:12px}
     .side-label{font-size:13px; margin:8px 0 6px}
-    /* все фигуры видны: плитки в 2 ряда */
+    /* все фигуры видны: плитки переносятся */
     #chips{display:flex; flex-wrap:wrap; gap:6px}
-    .chip{flex:1 1 calc(33.33% - 6px); margin:0; padding:6px 8px; border-radius:12px; gap:6px; justify-content:flex-start}
+    .chip{flex:1 1 calc(33.33% - 6px); margin:0; padding:6px 8px; border-radius:12px; gap:6px}
     .chip:hover{transform:none}
     .chip-glyph{font-size:21px}
     .chip b{font-size:12.5px}
     .chip .par{display:none}
-    .chip-stars{display:none}
     .maps{gap:6px}
     .map-btn{padding:6px 2px 5px; border-radius:11px}
     .map-btn b{font-size:17px}
@@ -307,9 +298,7 @@
     #toast{font-size:13px; padding:10px 16px; bottom:calc(12px + env(safe-area-inset-bottom))}
   }
 
-  /* очень узкие экраны */
   @media (max-width:400px){
-    :root{--bsize:min(520px, 100vw - 84px)}
     h1{font-size:20px}
     .tag{font-size:10px}
     .total-stars{font-size:12px; padding:5px 10px}
@@ -322,9 +311,7 @@
     .btn{font-size:13px}
   }
 
-  /* низкие окна / смартфон горизонтально */
   @media (max-height:560px){
-    :root{--bsize:min(92vw, 100vh - 215px)}
     body{padding:8px}
     .bgfx{display:none}
     .card{padding:12px 14px}
@@ -542,6 +529,29 @@ function tone(f,d=.08,type='sine',g=.12,when=0){
   }catch(e){}
 }
 
+/* ── размер доски: по фактической ширине контейнера (iframe/WebView/ПК) ── */
+function fitBoard(){
+  try{
+    const board=$('#board'), frame=$('.board-frame'), col=$('.board-col');
+    if(!board||!frame||!col)return;
+    const cs=getComputedStyle(frame);
+    const padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+    const padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+    const gapX=parseFloat(cs.columnGap)||0, gapY=parseFloat(cs.rowGap)||0;
+    const ranks=frame.querySelector('.ranks'), files=frame.querySelector('.files');
+    const ranksW=ranks?ranks.getBoundingClientRect().width:14;
+    const filesH=files?files.getBoundingClientRect().height:18;
+    const availW=col.clientWidth-padX-ranksW-gapX;           // сколько есть по ширине
+    let availH=Infinity;
+    if(window.innerWidth>=1100&&window.innerHeight>=640){     // на ПК ограничиваем и по высоте
+      availH=window.innerHeight-250-padY-filesH-gapY;
+    }
+    const size=Math.floor(Math.max(200,Math.min(availW,availH,760)));
+    board.style.width=size+'px';
+    board.style.setProperty('--cell',(size/8)+'px');
+  }catch(e){}
+}
+
 /* ── логика ── */
 function computeDanger(frozen,occ){
   const danger=new Set();
@@ -612,7 +622,7 @@ function bfs(start,goal){
 }
 const starsFor=(m,p)=> m<=p?3 : m<=p+2?2 : 1;
 
-/* ── краткосрочный показ битых полей (2 с) ── */
+/* ── показ битых полей на 2 секунды ── */
 function startPeek(){
   clearTimeout(peekTimer);
   const board=$('#board'),bar=$('#peekbar'),tgl=$('#dangerToggle');
@@ -627,7 +637,7 @@ function startPeek(){
 }
 function cancelPeek(){ clearTimeout(peekTimer); $('#peekbar').classList.remove('on'); }
 
-/* ── превью маршрута при наведении ── */
+/* ── превью маршрута ── */
 function clearPreview(){ document.querySelectorAll('.pv').forEach(el=>el.remove()); }
 function showPreview(k){
   clearPreview();
@@ -753,7 +763,7 @@ function loadLevel(piece,idx){
   $('#movesCount').textContent='0'; $('#parCount').textContent=map.par;
   $('#overlay').classList.remove('show'); $('#confetti').innerHTML='';
   placeHero(false); refresh(); updateSelectors();
-  board.style.setProperty('--cell',board.clientWidth/8+'px');
+  requestAnimationFrame(fitBoard);
   startPeek();
   toast(`Запомни битые поля! 👀 Веди ${meta.name.toLowerCase()}а к ⭐`);
 }
@@ -853,7 +863,6 @@ $('#peekBtn').addEventListener('click',()=>{ tone(700,.06,'triangle'); startPeek
 $('#againBtn').addEventListener('click',()=>{ tone(500,.05,'triangle'); loadLevel(state.piece,state.variant); });
 $('#nextBtn').addEventListener('click',()=>{ const nx=nextLevelInfo(); tone(500,.05,'triangle'); loadLevel(nx.piece,nx.idx); });
 
-/* сброс прогресса: двойное нажатие */
 let wipeArm=false,wipeTimer=null;
 $('#wipeBtn').addEventListener('click',()=>{
   const btn=$('#wipeBtn');
@@ -879,17 +888,14 @@ $('#soundBtn').addEventListener('click',e=>{
   soundOn=!soundOn; e.target.textContent=soundOn?'🔊':'🔇'; if(soundOn)tone(660,.07);
 });
 
-/* адаптивный размер клеток */
-function fitBoard(){
-  const b=$('#board');
-  b.style.setProperty('--cell',b.clientWidth/8+'px');
-}
+/* ── пересчёт размера доски ── */
 window.addEventListener('resize',fitBoard);
-window.addEventListener('orientationchange',()=>setTimeout(fitBoard,120));
+window.addEventListener('orientationchange',()=>setTimeout(fitBoard,150));
 
 /* ── старт ── */
 buildCoords(); buildChips(); buildMaps(); loadLevel('bishop',0);
-new ResizeObserver(fitBoard).observe($('#board'));
+new ResizeObserver(()=>fitBoard()).observe($('.board-col'));
+window.addEventListener('load',fitBoard);
 </script>
 </body>
 </html>

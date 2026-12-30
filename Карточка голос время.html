@@ -1,8 +1,8 @@
 <!-- ═══════════════════════════════════════════════════════════════
-     ШАХ И МАТЧ! — ледяной турнир памяти (версия для ПК 1920×1080
-     и смартфонов). Установка в WordPress: блок «Пользовательский
-     HTML» или HTML-виджет конструктора (в т.ч. тема SG Double).
-     Блок полностью автономен: стили и скрипты изолированы (#shm-wrap).
+     ШАХ И МАТЧ! — ледяной турнир памяти (ПК 1920×1080 + смартфоны:
+     крупные карточки, как на уровне 12, максимум 4 в ширину).
+     Установка в WordPress: блок «Пользовательский HTML» или
+     HTML-виджет конструктора (в т.ч. тема SG Double).
      ═══════════════════════════════════════════════════════════════ -->
 <div id="shm-wrap">
 <style>
@@ -19,7 +19,6 @@
   border:3px solid #081c33; box-shadow:0 14px 40px rgba(3,14,28,.45);
   padding-bottom:16px; -webkit-tap-highlight-color:transparent;
 }
-/* подбор размера карточек под высоту экрана (ПК 1920×1080 и ниже) */
 @media (min-width:1700px) and (min-height:1101px){#shm-wrap{--card-w:164px}}
 @media (max-height:1100px){#shm-wrap{--card-w:134px}}
 @media (max-height:920px){#shm-wrap{--card-w:118px}}
@@ -377,58 +376,57 @@
   #shm-wrap .shm-pawn-stage{width:110px}
 }
 
-/* ═══ КОМПАКТНЫЙ РЕЖИМ СМАРТФОНА ═══ */
+/* ═══ КОМПАКТНЫЙ РЕЖИМ СМАРТФОНА: максимум места карточкам ═══ */
 @media (max-width:700px){
-  #shm-wrap{padding-bottom:12px; border-radius:14px; min-height:520px}
-  #shm-wrap .shm-header{padding:10px 12px 8px; gap:8px 12px}
-  #shm-wrap .shm-brand{gap:10px}
-  #shm-wrap .shm-brand-tile{width:44px;height:44px;font-size:27px;border-radius:8px}
-  #shm-wrap h2.shm-title{font-size:1.15rem}
-  #shm-wrap .shm-tagline{font-size:.68rem; margin-top:2px}
-  #shm-wrap .shm-icon-btn{width:40px;height:40px;font-size:1.05rem;border-radius:8px}
-  #shm-wrap .shm-hud{gap:6px}
-  #shm-wrap .shm-layout{gap:14px; padding:4px 10px 6px}
-  #shm-wrap .shm-side{padding:14px; gap:12px; border-radius:14px}
-  #shm-wrap .shm-helper{gap:10px}
-  #shm-wrap .shm-pawn-stage{width:84px}
-  #shm-wrap .shm-bubble{min-height:84px; font-size:.86rem; padding:9px 11px 10px; border-radius:12px}
-  #shm-wrap .shm-bubble-tag{font-size:.54rem; padding:2px 8px}
-  #shm-wrap .shm-stats{gap:6px}
-  #shm-wrap .shm-chip{font-size:.58rem; padding:6px 2px; border-radius:8px}
-  #shm-wrap .shm-chip b{font-size:.92rem; margin-top:1px}
-  #shm-wrap .shm-panel-title{font-size:.62rem}
-  #shm-wrap .shm-rail{gap:6px}
-  #shm-wrap .shm-tile{padding:6px 4px; border-radius:10px}
-  #shm-wrap .shm-t-name{font-size:.52rem}
-  #shm-wrap .shm-t-num{font-size:1.05rem}
-  #shm-wrap .shm-t-sub{font-size:.52rem}
-  #shm-wrap .shm-progress-card{padding:10px; gap:10px; border-radius:12px}
-  #shm-wrap .shm-p-label{font-size:.6rem}
-  #shm-wrap .shm-seg{height:11px}
-  #shm-wrap .shm-track{height:30px}
-  #shm-wrap .shm-track-pawn{font-size:22px}
-  #shm-wrap .shm-track-goal{font-size:24px}
-  #shm-wrap .shm-diff-pill{font-size:.58rem; padding:4px 2px}
-  /* таймер */
+  #shm-wrap{padding-bottom:10px; border-radius:14px; min-height:520px}
+  #shm-wrap .shm-header{padding:8px 10px 6px; gap:6px 10px}
+  #shm-wrap .shm-brand{gap:8px}
+  #shm-wrap .shm-brand-tile{width:40px;height:40px;font-size:24px;border-radius:8px;box-shadow:0 4px 0 #081c33}
+  #shm-wrap h2.shm-title{font-size:1.05rem}
+  #shm-wrap .shm-tagline{font-size:.62rem; margin-top:1px}
+  #shm-wrap .shm-icon-btn{width:38px;height:38px;font-size:1rem;border-radius:8px;box-shadow:0 3px 0 #081c33}
+  #shm-wrap .shm-hud{gap:5px}
+  #shm-wrap .shm-layout{gap:10px; padding:4px 8px 4px}
+  /* панель: всё максимально сжато */
+  #shm-wrap .shm-side{padding:10px; gap:9px; border-radius:12px}
+  #shm-wrap .shm-helper{gap:8px}
+  #shm-wrap .shm-pawn-stage{width:62px}
+  #shm-wrap .shm-bubble{min-height:60px; font-size:.78rem; padding:7px 9px 8px; border-radius:10px; line-height:1.3}
+  #shm-wrap .shm-bubble-tag{font-size:.5rem; padding:1px 7px; margin-bottom:4px}
+  #shm-wrap .shm-stats{gap:5px}
+  #shm-wrap .shm-chip{font-size:.52rem; padding:5px 2px; border-radius:7px}
+  #shm-wrap .shm-chip b{font-size:.82rem; margin-top:1px}
+  #shm-wrap .shm-panel-title{font-size:.58rem; letter-spacing:1px}
+  #shm-wrap .shm-rail{gap:5px}
+  #shm-wrap .shm-tile{padding:5px 3px 6px; border-radius:9px; box-shadow:0 4px 0 #081c33}
+  #shm-wrap .shm-t-name{font-size:.5rem}
+  #shm-wrap .shm-t-num{font-size:.95rem}
+  #shm-wrap .shm-t-sub{font-size:.5rem}
+  #shm-wrap .shm-progress-card{padding:8px; gap:8px; border-radius:10px}
+  #shm-wrap .shm-p-label{font-size:.56rem; letter-spacing:.5px}
+  #shm-wrap .shm-seg{height:10px}
+  #shm-wrap .shm-diff-pill{font-size:.55rem; padding:4px 2px; border-radius:7px}
+  #shm-wrap .shm-track-row{display:none} /* прячем дорожку, чтобы дать место доске */
+  /* таймер компактнее */
   #shm-wrap .shm-timer-col{gap:8px; padding-top:0}
-  #shm-wrap .shm-time-top{padding:6px 12px; border-radius:10px}
-  #shm-wrap .shm-t-ico{font-size:.95rem}
-  #shm-wrap .shm-time-top b{font-size:1.25rem}
-  #shm-wrap .shm-v-bar{height:22px; border-radius:12px}
+  #shm-wrap .shm-time-top{padding:5px 10px; border-radius:9px; gap:6px}
+  #shm-wrap .shm-t-ico{font-size:.85rem}
+  #shm-wrap .shm-time-top b{font-size:1.1rem}
+  #shm-wrap .shm-v-bar{height:20px; border-radius:10px}
   /* мини-таймер над доской */
-  #shm-wrap .shm-time-mini{display:block; position:absolute; top:10px; right:10px; z-index:14;
+  #shm-wrap .shm-time-mini{display:block; position:absolute; top:8px; right:8px; z-index:14;
     background:#0d2438; border:2px solid #081c33; box-shadow:0 4px 0 #081c33; color:#bfefff;
-    font-family:'Unbounded',sans-serif; font-weight:700; font-size:.95rem; padding:6px 12px; border-radius:10px}
+    font-family:'Unbounded',sans-serif; font-weight:700; font-size:.9rem; padding:6px 11px; border-radius:10px}
   #shm-wrap .shm-time-mini.shm-warn{color:#ffd76a}
   #shm-wrap .shm-time-mini.shm-danger{color:#ff7b5f; animation:shmPulse .5s infinite alternate}
-  /* доска: резиновые клетки */
-  #shm-wrap .shm-stage{min-height:320px}
-  #shm-wrap .shm-board-frame{padding:6px 8px; width:100%; border-radius:12px}
+  /* доска на всю ширину, крупные клетки */
+  #shm-wrap .shm-stage{min-height:300px}
+  #shm-wrap .shm-board-frame{padding:5px 6px; width:100%; border-radius:12px}
   #shm-wrap .shm-board{grid-template-columns:repeat(var(--cols),minmax(0,1fr)); width:100%; container-type:inline-size}
-  #shm-wrap .shm-cell{padding:4px}
-  #shm-wrap .shm-files span{width:auto; flex:1; font-size:.58rem; padding:2px 0}
-  #shm-wrap .shm-ranks{width:14px}
-  #shm-wrap .shm-ranks span{font-size:.58rem}
+  #shm-wrap .shm-cell{padding:5px}
+  #shm-wrap .shm-files span{width:auto; flex:1; font-size:.55rem; padding:2px 0}
+  #shm-wrap .shm-ranks{width:13px}
+  #shm-wrap .shm-ranks span{font-size:.55rem}
   #shm-wrap .shm-glyph{font-size:calc(46cqw/var(--cols))}
   #shm-wrap .shm-pname{font-size:calc(8cqw/var(--cols)); letter-spacing:0}
   #shm-wrap .shm-pip{font-size:calc(13cqw/var(--cols))}
@@ -436,33 +434,34 @@
   #shm-wrap .shm-card.shm-frozen::before{font-size:calc(18cqw/var(--cols))}
   #shm-wrap .shm-card.shm-frozen::after{height:calc(14cqw/var(--cols)); bottom:-8px}
   #shm-wrap .shm-crown{font-size:16px; top:-9px}
-  #shm-wrap .shm-memo-banner{font-size:.95rem; padding:8px 16px; border-radius:10px}
-  #shm-wrap .shm-memo-banner b{font-size:1.15rem}
+  #shm-wrap .shm-memo-banner{font-size:.9rem; padding:8px 16px; border-radius:10px}
+  #shm-wrap .shm-memo-banner b{font-size:1.1rem}
   #shm-wrap .shm-aurora{height:200px; filter:blur(14px)}
-  /* оверлей */
-  #shm-wrap .shm-ov-panel{padding:0 16px 18px; border-radius:14px}
-  #shm-wrap .shm-ov-ribbon{margin:0 -16px 14px}
-  #shm-wrap .shm-ov-emoji{font-size:42px}
-  #shm-wrap .shm-ov-panel h3{font-size:1.05rem}
-  #shm-wrap .shm-ov-panel p{font-size:.88rem; margin-bottom:12px}
-  #shm-wrap .shm-ov-stars{font-size:30px}
-  #shm-wrap .shm-diff-row{flex-wrap:wrap; gap:8px}
-  #shm-wrap .shm-diff-card{min-width:96px; max-width:none; padding:8px 4px 9px; border-radius:10px}
-  #shm-wrap .shm-d-ico{font-size:1.3rem}
-  #shm-wrap .shm-diff-card b{font-size:.62rem}
-  #shm-wrap .shm-diff-card i{font-size:.56rem}
-  #shm-wrap .shm-d-time{font-size:.78rem; margin-top:4px}
-  #shm-wrap .shm-toggle-btn{font-size:.76rem; padding:8px 14px; margin-bottom:12px}
-  #shm-wrap .shm-ov-btns{gap:8px}
-  #shm-wrap .shm-btn{font-size:.78rem; padding:10px 16px; border-radius:10px}
-  #shm-wrap .shm-btn.shm-big{font-size:.88rem; padding:12px 20px}
-  #shm-wrap .shm-footer{font-size:.66rem; padding:8px 12px 0}
+  /* оверлей компактнее */
+  #shm-wrap .shm-ov-panel{padding:0 14px 16px; border-radius:14px}
+  #shm-wrap .shm-ov-ribbon{margin:0 -14px 12px}
+  #shm-wrap .shm-ov-emoji{font-size:40px}
+  #shm-wrap .shm-ov-panel h3{font-size:1rem}
+  #shm-wrap .shm-ov-panel p{font-size:.85rem; margin-bottom:10px}
+  #shm-wrap .shm-ov-stars{font-size:28px; margin:6px 0 8px}
+  #shm-wrap .shm-diff-row{flex-wrap:wrap; gap:7px; margin:2px 0 10px}
+  #shm-wrap .shm-diff-card{min-width:92px; max-width:none; padding:8px 4px 9px; border-radius:10px}
+  #shm-wrap .shm-d-ico{font-size:1.25rem}
+  #shm-wrap .shm-diff-card b{font-size:.6rem}
+  #shm-wrap .shm-diff-card i{font-size:.54rem}
+  #shm-wrap .shm-d-time{font-size:.75rem; margin-top:3px}
+  #shm-wrap .shm-toggle-btn{font-size:.72rem; padding:8px 13px; margin-bottom:10px}
+  #shm-wrap .shm-ov-btns{gap:7px}
+  #shm-wrap .shm-btn{font-size:.75rem; padding:10px 15px; border-radius:10px}
+  #shm-wrap .shm-btn.shm-big{font-size:.85rem; padding:11px 18px}
+  #shm-wrap .shm-footer{font-size:.62rem; padding:8px 10px 0}
 }
 @media (max-width:400px){
   #shm-wrap .shm-tagline{display:none}
-  #shm-wrap .shm-icon-btn{width:36px;height:36px;font-size:.95rem}
-  #shm-wrap .shm-pawn-stage{width:70px}
-  #shm-wrap .shm-bubble{min-height:74px; font-size:.8rem}
+  #shm-wrap .shm-icon-btn{width:34px;height:34px;font-size:.9rem}
+  #shm-wrap .shm-pawn-stage{width:54px}
+  #shm-wrap .shm-bubble{min-height:54px; font-size:.74rem}
+  #shm-wrap .shm-chip b{font-size:.75rem}
 }
 </style>
 
@@ -542,7 +541,7 @@
         <span class="shm-p-label">Уровень <b id="shm-lvlNum">1</b>/6 · <span id="shm-lvlName">Пешка</span></span>
         <div class="shm-segs" id="shm-segs"></div>
       </div>
-      <div class="shm-p-row">
+      <div class="shm-p-row shm-track-row">
         <span class="shm-p-label">К короне</span>
         <div class="shm-track-wrap">
           <div class="shm-track">
@@ -615,7 +614,8 @@ var LEVELS=[
  {cards:12,cols:4, name:'Ферзь'},
  {cards:16,cols:4, name:'Король'}
 ];
-var MOBILE_COLS={4:2,6:3,8:4,10:5,12:3,16:4}; /* раскладки для смартфона */
+/* смартфон: размер карточек как на уровне 12 (3 в ширину), максимум 4 */
+var MOBILE_COLS={4:2,6:3,8:3,10:3,12:3,16:4};
 var MOBILE_BP=700;
 var TIME=[20,30,40,50,60,80];
 var MEMO=[2,3,3,4,4,5];

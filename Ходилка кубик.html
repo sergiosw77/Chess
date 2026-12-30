@@ -253,14 +253,14 @@ var RULES=[
  [650,430,'♔ Король: на одну клетку','в любую сторону.'],
  [280,580,'♔♖ Рокировка: король прячется','за ладью за один ход.'],
  [690,585,'♚ Мат: королю некуда уйти','от шаха — конец игры!']];
-/* простые круглые фишки: base=цвет, hi=блик, lo=ободок/тень */
 var PMETA=[
  {name:'Белые',glyph:'♚',fill:'#ffffff',hi:'#ffffff',lo:'#8f98a6',stroke:'#8f98a6',chip:'#f8f9fa'},
  {name:'Жёлтые',glyph:'♛',fill:'#ffd43b',hi:'#fff9c9',lo:'#c07c00',stroke:'#c07c00',chip:'#fff9db'},
  {name:'Зелёные',glyph:'♞',fill:'#40c057',hi:'#d3f9d8',lo:'#0b7230',stroke:'#0b7230',chip:'#ebfbee'},
  {name:'Синие',glyph:'♜',fill:'#339af0',hi:'#d0ebff',lo:'#1864ab',stroke:'#1864ab',chip:'#e7f5ff'},
  {name:'Красные',glyph:'♝',fill:'#fa5252',hi:'#ffe3e3',lo:'#c92a2a',stroke:'#c92a2a',chip:'#fff5f5'}];
-var OFFS=[[-11,-5],[11,-5],[-11,9],[11,9],[0,2]];
+/* ИСПРАВЛЕНО:_offsets шире, чтобы крупные фишки не слипались */
+var OFFS=[[-15,-9],[15,-9],[-15,10],[15,10],[0,1]];
 var WORDS=['один','два','три','четыре','пять','шесть'];
 var PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function isNarrow(){ return window.matchMedia('(max-width:700px)').matches; }
@@ -344,7 +344,7 @@ function placard(cx,cy,l1,l2){
   el('tspan',{x:cx,dy:dy},t).textContent=l2;
 }
 function buildBoard(n){
-  NAR=isNarrow(); OFFS_K=NAR?1.45:1;
+  NAR=isNarrow(); OFFS_K=NAR?1.4:1;
   svg.innerHTML=''; svg.classList.remove('paused');
   var defs=el('defs',{});
   var g1=el('linearGradient',{id:'chgSky',x1:0,y1:0,x2:0,y2:1},defs);
@@ -386,19 +386,19 @@ function buildBoard(n){
   var CR=NAR?18:16, CF=NAR?15:14;
   for(var i=1;i<=64;i++){ var xy=W[i-1],sp=SPECIALS[i];
     var fill='#ffffff',stroke='#c8b98f',tcol='#555';
-    if(i===64){fill=COLORS.finish;stroke='#b8860b';tcol='#5c4400';}
+    if(i===64){fill=COLORS.finish;stroke:'#b8860b';tcol='#5c4400';}
     else if(sp){fill=COLORS[sp.type];stroke='rgba(0,0,0,.25)';tcol='#fff';}
     el('circle',{cx:xy[0],cy:xy[1],r:CR,fill:fill,stroke:stroke,'stroke-width':2},svg);
     var tt=el('text',{x:xy[0],y:xy[1]+5,'font-size':CF,'font-weight':'bold','text-anchor':'middle',fill:tcol},svg);
     tt.textContent=i; }
-  /* ===== ПРОСТЫЕ КРУГЛЫЕ ФИШКИ ===== */
-  var R=NAR?15:12.5;
+  /* ===== КРУГЛЫЕ ФИШКИ (УВЕЛИЧЕННЫЙ РАЗМЕР) ===== */
+  var R=NAR?19:14;
   for(var q=0;q<n;q++){
     var mm=PMETA[q], g=el('g',{id:'chgTok'+q},svg);
     el('ellipse',{cx:R*0.5,cy:R*0.62,rx:R*1.02,ry:R*0.4,fill:'rgba(15,10,3,.35)',filter:'url(#chgTshadow)'},g);
     el('circle',{cx:0,cy:2.6,r:R,fill:mm.lo},g);
     el('circle',{cx:0,cy:0,r:R,fill:'url(#chgChip'+q+')',stroke:'#000000','stroke-width':'0.5mm'},g);
-    el('circle',{cx:0,cy:0,r:R*0.62,fill:'none',stroke:'rgba(0,0,0,.28)','stroke-width':1.6},g);
+    el('circle',{cx:0,cy:0,r:R*0.62,fill:'none',stroke:'rgba(0,0,0,.28)','stroke-width':1.8},g);
     el('ellipse',{cx:-R*0.32,cy:-R*0.42,rx:R*0.42,ry:R*0.26,fill:'rgba(255,255,255,.55)'},g);
     el('circle',{cx:0,cy:1,r:R+4,fill:'none',stroke:'#ffd43b','stroke-width':NAR?3:2.5,'class':'chg-tring',style:'display:none'},g);
   }
@@ -457,7 +457,10 @@ var tokenXY=[[0,0],[0,0]];
 var cpuTimer=null;
 function pname(p){ return PMETA[p].name+(cpuFlags[p]?' 🤖':' '+PMETA[p].glyph); }
 function off(p,c){ return [c[0]+OFFS[p][0]*OFFS_K, c[1]+OFFS[p][1]*OFFS_K]; }
-function placeTok(p){ var t=byId('chgTok'+p); if(t) t.setAttribute('transform','translate('+tokenXY[p]+')'); }
+/* ИСПРАВЛЕНО: защита от нечисловых координат — фишка не может «исчезнуть» */
+function placeTok(p){ var t=byId('chgTok'+p); if(!t)return;
+  var c=tokenXY[p]; if(!c||!isFinite(c[0])||!isFinite(c[1]))return;
+  t.setAttribute('transform','translate('+c[0]+','+c[1]+')'); }
 function setMsg(t){ byId('chgMsg').textContent=t; }
 function log(t){ var li=document.createElement('li'); li.textContent=t;
   byId('chgLog').prepend(li); while(byId('chgLog').children.length>12)byId('chgLog').lastChild.remove(); }
@@ -528,13 +531,18 @@ function updateTurn(){
 function maybeCpu(){ clearCpuTimer();
   if(running&&!gameOver&&!busy&&!paused&&cpuFlags[turn])
     cpuTimer=setTimeout(function(){ cpuTimer=null; roll(true); },900); }
-/* ИСПРАВЛЕНО: пересоздание мира при повороте экрана без потери партии */
+/* ИСПРАВЛЕНО: пересборка после поворота — координаты берём из W[pos-1], все фишки на месте */
 function rebuildWorld(){
   try{
     clearPtrState(); resetVB();
-    if(running){ buildBoard(N); tokenXY=[];
-      for(var p=0;p<N;p++){ tokenXY.push(off(p,pos[p])); placeTok(p); } }
-    else { buildBoard(2); tokenXY=[off(0,W[0]),off(1,W[0])]; placeTok(0); placeTok(1); }
+    var count=(pos&&pos.length)?pos.length:2;
+    buildBoard(count);
+    tokenXY=[];
+    for(var p=0;p<count;p++){
+      var cell=(pos&&pos[p])?pos[p]:1;
+      tokenXY.push(off(p,W[cell-1]));
+      placeTok(p);
+    }
     updateTurn();
   }catch(err){ setMsg('⚠️ Ошибка перестройки: '+err.message); }
 }

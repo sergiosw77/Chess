@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Шахматные короли · 19 чемпионов мира · WordPress / SG Double</title>
+<title>Шахматные короли · 19 чемпионов мира</title>
 <!--
   ═══════════════════════════════════════════════════════════════════════════
   SG-CHAMPS · блок для WordPress (тема SG Double и любая другая)
@@ -17,13 +17,10 @@
     Викторина: data-view="quiz"   + те же data-url-*
     Без data-url-* блок работает автономно (#sgch-album / #sgch-cards-18 / #sgch-quiz).
 
-  ШАПКА НА СМАРТФОНЕ (переработано): одна строка высотой ~34px.
-    Компактный режим включается НЕ медиа-запросом, а измерением реальной ширины
-    блока (root.clientWidth) + классом .sgch-compact — поэтому работает и когда
-    тема задаёт узкий контейнер, и при любом viewport, и после поворота экрана.
-    В строке: знак ♞ · Альбом · Карточки · Викторина · ⭐счётчик · 🔊.
-    Крупный логотип, вторая строка вкладок и нижняя панель убраны.
-    Приветственный блок и витрина чемпиона тоже ужаты — карточки видны сразу.
+  НАВИГАЦИЯ: у вкладок «Альбом · Карточки · Викторина» всегда видимый контур;
+    на смартфоне кнопки увеличены (34px, шрифт до 13.5px), подписи видны всегда —
+    на очень узких экранах (<400px) прячутся только иконки, но не текст.
+    Компактный режим включается измерением реальной ширины блока, а не медиа-запросом.
 
   ПК 1920×1080: контейнер 1760px, весь альбом из 19 чемпионов в один экран.
   ЧЕМПИОНЫ: 19, включая чемпиона мира 2026 года — Жавохира Синдарова (Узбекистан).
@@ -33,21 +30,12 @@
 <style>
   /* Превью-оболочка (НЕ копировать в WordPress) */
   html,body{margin:0;background:#FFF6E8;font-family:system-ui,sans-serif}
-  .demo-site-header{position:sticky;top:0;z-index:9999;height:64px;display:flex;align-items:center;
-    justify-content:space-between;gap:14px;padding:0 18px;background:#0E1A0D;color:#EFE6D2;
-    border-bottom:3px solid #C9A227;font-weight:800;letter-spacing:.02em}
-  .demo-site-header b{background:#E0A82E;color:#20301F;border-radius:8px;padding:7px 14px;font-size:14px}
-  .demo-site-header i{font-style:normal;border:2px solid #C9A227;border-radius:8px;padding:6px 14px;font-size:14px;color:#E8D9A8}
-  .demo-wrap{max-width:1860px;margin:0 auto;padding:20px 14px 60px}
-  @media (max-width:900px){.demo-site-header{height:52px;padding:0 12px;font-size:13px}
-    .demo-site-header b,.demo-site-header i{padding:5px 10px;font-size:12px}
-    .demo-wrap{padding:10px 8px 34px}}
+  .demo-wrap{max-width:1860px;margin:0 auto;padding:18px 14px 60px}
+  @media (max-width:900px){.demo-wrap{padding:10px 8px 34px}}
 </style>
 </head>
 <body>
 
-<!-- Превью-шапка сайта (НЕ копировать в WordPress) -->
-<div class="demo-site-header"><b>← В меню</b><span>♞ SG Double</span><i>⤡ Свернуть</i></div>
 <div class="demo-wrap">
 
 <!-- ══════════════ SG-CHAMPS:BEGIN ══════════════ -->
@@ -109,7 +97,7 @@
 
 #sgch .sgch-shell{position:relative;z-index:1;padding:0 clamp(12px,1.6vw,28px) 22px}
 
-/* ═══ навигация блока (ПК) ═══ */
+/* ═══ навигация блока (ПК) — у всех вкладок видимый контур ═══ */
 #sgch .sgch-nav{position:sticky;top:var(--sgch-sticky-top);z-index:30;display:flex;align-items:center;
   gap:12px;flex-wrap:wrap;padding:12px 16px;margin:0 0 18px;background:rgba(255,246,232,.96);
   backdrop-filter:blur(7px);border-bottom:4px solid var(--sgch-board2);border-radius:0 0 20px 20px;
@@ -119,13 +107,14 @@
 #sgch .sgch-logo .k{width:44px;height:44px;border-radius:50%;flex:none;
   background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));display:grid;place-items:center;
   color:#fff;font-size:25px;box-shadow:var(--sgch-shadow);animation:sgch-bob 4s ease-in-out infinite}
-#sgch .sgch-tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-#sgch .sgch-tabs a{font-weight:900;font-size:15.5px;padding:11px 20px;border-radius:99px;border:3px solid transparent;
-  display:inline-flex;align-items:center;gap:8px;transition:transform .2s,background .2s,color .2s;white-space:nowrap}
+#sgch .sgch-tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+#sgch .sgch-tabs a{font-weight:900;font-size:15.5px;padding:11px 20px;border-radius:99px;
+  border:3px solid var(--sgch-board2);background:#fff;color:var(--sgch-board);
+  display:inline-flex;align-items:center;gap:8px;transition:transform .2s,background .2s,color .2s,box-shadow .2s;white-space:nowrap}
 #sgch .sgch-tabs a i{font-style:normal;font-size:15px;line-height:1}
-#sgch .sgch-tabs a:hover{background:var(--sgch-e1s);color:var(--sgch-board);transform:translateY(-2px)}
+#sgch .sgch-tabs a:hover{background:var(--sgch-e1s);transform:translateY(-2px);box-shadow:0 4px 10px rgba(46,125,50,.18)}
 #sgch .sgch-tabs a.sgch-on{background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));color:#fff;
-  border-bottom-color:var(--sgch-board);box-shadow:var(--sgch-shadow)}
+  border-color:var(--sgch-board);box-shadow:0 4px 12px rgba(46,125,50,.3),inset 0 0 0 2px rgba(255,255,255,.35)}
 #sgch .sgch-stars{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--sgch-amber);
   border-radius:99px;padding:8px 16px;font-weight:900;color:var(--sgch-orange);box-shadow:var(--sgch-shadow);
   white-space:nowrap;flex:none}
@@ -455,30 +444,38 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   КОМПАКТНЫЙ РЕЖИМ (смартфон) — включается классом по реальной ширине
-   Шапка: одна строка ≈34px вместо трёх строк ≈150px
+   КОМПАКТНЫЙ РЕЖИМ (смартфон) — одна строка ≈46px
+   Вкладки крупнее прежних, с контуром и ВСЕГДА видимыми подписями
    ══════════════════════════════════════════════════════════════════ */
 #sgch.sgch-compact{font-size:15.5px;border-radius:16px;--sgch-gridgap:10px}
 #sgch.sgch-compact .sgch-bg{border-radius:16px}
 #sgch.sgch-compact .sgch-shell{padding:0 10px calc(18px + env(safe-area-inset-bottom))}
 
-#sgch.sgch-compact .sgch-nav{flex-wrap:nowrap;align-items:center;gap:5px;padding:4px 8px;margin:0 0 10px;
-  border-bottom-width:2px;border-radius:0 0 10px 10px;backdrop-filter:none;box-shadow:0 2px 8px rgba(61,43,31,.1)}
-#sgch.sgch-compact .sgch-logo{gap:0;flex:0 0 auto}
-#sgch.sgch-compact .sgch-logo .k{width:26px;height:26px;font-size:15px;box-shadow:none;animation:none}
-#sgch.sgch-compact .sgch-brandtxt{display:none}
-#sgch.sgch-compact .sgch-tabs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:4px;margin:0;justify-content:center}
-#sgch.sgch-compact .sgch-tabs a{flex:0 1 auto;height:26px;min-height:26px;padding:0 8px;border-width:2px;border-radius:8px;
-  font-size:11px;line-height:1;gap:4px;display:inline-flex;align-items:center;white-space:nowrap;overflow:hidden}
-#sgch.sgch-compact .sgch-tabs a i{font-size:12px;line-height:1}
-#sgch.sgch-compact .sgch-tabs a:hover{transform:none}
-#sgch.sgch-compact .sgch-tabs a.sgch-on{box-shadow:0 2px 6px rgba(46,125,50,.28)}
-#sgch.sgch-compact .sgch-stars{flex:0 0 auto;height:26px;padding:0 8px;font-size:11px;border-width:2px;gap:3px;box-shadow:none}
+#sgch.sgch-compact .sgch-nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:5px 8px;margin:0 0 10px;
+  border-bottom-width:3px;border-radius:0 0 12px 12px;backdrop-filter:none;box-shadow:0 2px 8px rgba(61,43,31,.1)}
+#sgch.sgch-compact .sgch-logo{display:none}
+#sgch.sgch-compact .sgch-tabs{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;gap:5px;margin:0;justify-content:center}
+#sgch.sgch-compact .sgch-tabs a{flex:1 1 0;min-width:0;height:34px;min-height:34px;padding:0 clamp(6px,1.8vw,13px);
+  border:2px solid var(--sgch-board2);border-radius:10px;background:#fff;color:var(--sgch-board);
+  font-size:clamp(11.5px,3.2vw,13.5px);font-weight:900;line-height:1;gap:4px;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;
+  box-shadow:0 1px 3px rgba(46,125,50,.14)}
+#sgch.sgch-compact .sgch-tabs a i{font-size:13px;line-height:1;flex:none}
+#sgch.sgch-compact .sgch-tabs a span{overflow:hidden;text-overflow:ellipsis}
+#sgch.sgch-compact .sgch-tabs a:hover{transform:none;background:var(--sgch-e1s)}
+#sgch.sgch-compact .sgch-tabs a.sgch-on{background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));
+  color:#fff;border-color:var(--sgch-board);box-shadow:0 2px 7px rgba(46,125,50,.32),inset 0 0 0 1.5px rgba(255,255,255,.4)}
+#sgch.sgch-compact .sgch-stars{flex:0 0 auto;height:30px;padding:0 10px;font-size:12px;border-width:2px;gap:4px;box-shadow:none}
 #sgch.sgch-compact .sgch-total-inline{display:none}
-#sgch.sgch-compact .sgch-sound{flex:0 0 auto;width:26px;height:26px;font-size:12px;border-width:2px;box-shadow:none}
+#sgch.sgch-compact .sgch-sound{flex:0 0 auto;width:30px;height:30px;font-size:14px;border-width:2px;box-shadow:none}
 #sgch.sgch-compact .sgch-sound:hover{transform:none}
-#sgch.sgch-xs .sgch-tabs a:not(.sgch-on) span{display:none}
-#sgch.sgch-xs .sgch-tabs a{padding:0 7px}
+/* очень узкие экраны: прячем только иконки вкладок — подписи остаются */
+#sgch.sgch-xs .sgch-nav{gap:4px;padding:5px 6px}
+#sgch.sgch-xs .sgch-tabs{gap:4px}
+#sgch.sgch-xs .sgch-tabs a{font-size:11px;padding:0 6px;gap:0}
+#sgch.sgch-xs .sgch-tabs a i{display:none}
+#sgch.sgch-xs .sgch-stars{height:28px;padding:0 7px;font-size:11px}
+#sgch.sgch-xs .sgch-sound{width:28px;height:28px;font-size:13px}
 
 #sgch.sgch-compact .sgch-hero{grid-template-columns:auto 1fr;gap:10px;padding:10px 12px;border-radius:16px;
   border-width:3px;margin-bottom:10px;text-align:left}

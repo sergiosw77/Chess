@@ -2,877 +2,1209 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Шахматные короли · Альбом чемпионов</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:ital,wght@0,400;0,700;0,800;0,900;1,700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Шахматные короли · 19 чемпионов мира · WordPress / SG Double</title>
+<!--
+  ═══════════════════════════════════════════════════════════════════════════
+  SG-CHAMPS · блок для WordPress (тема SG Double и любая другая)
+  ═══════════════════════════════════════════════════════════════════════════
+  УСТАНОВКА: скопировать всё между SG-CHAMPS:BEGIN и SG-CHAMPS:END
+  в блок «Произвольный HTML» / HTML-виджет Elementor / Text-режим редактора.
+
+  ТРИ ОТДЕЛЬНЫЕ СТРАНИЦЫ WORDPRESS:
+    Альбом:    data-view="album"  data-url-album="/album/" data-url-cards="/cards/" data-url-quiz="/quiz/"
+    Карточки:  data-view="cards"  + те же data-url-*
+    Викторина: data-view="quiz"   + те же data-url-*
+    Без data-url-* блок работает автономно (#sgch-album / #sgch-cards-18 / #sgch-quiz).
+
+  МОБИЛЬНАЯ ШАПКА (обновлено): одна компактная строка ≈40px вместо прежних ~120px
+    (в 3 раза ниже): знак ♞ + вкладки «Альбом · Карточки · Викторина» + ⭐счётчик + 🔊.
+    Нижняя дублирующая панель убрана, отступ под неё удалён — экран свободен для контента.
+    На очень узких экранах (<380px) у неактивных вкладок остаётся только иконка.
+
+  ПК 1920×1080: контейнер 1760px, плотность «Компактно» подбирается автоматически,
+    весь альбом из 19 чемпионов помещается в один экран; карточка — фото + текст + правая панель.
+
+  ЧЕМПИОНЫ: 19, включая чемпиона мира 2026 года — Жавохира Синдарова (Узбекистан).
+  ФОТО: пакетный prop=pageimages + прямой src из ответа API, запасной REST-summary,
+    кэш v4, кнопка 📷 принудительно обновляет снимки.
+-->
 <style>
-  :root{
-    --paper:#FFF6E8; --card:#FFFFFF; --ink:#4A3728; --ink2:#8A7663;
-    --green:#3FA34D; --green-d:#2E7D32; --teal:#219EBC; --sky:#4CC9F0;
-    --amber:#FFB703; --orange:#FB8500; --coral:#FF6B6B; --red:#E63946;
-    --purple:#9B5DE5; --gold:#F4A300;
-    --e0:#F4A300; --e0s:#FFF1CC;
-    --e1:#3FA34D; --e1s:#E3F5E6;
-    --e2:#FF6B6B; --e2s:#FFE7E7;
-    --e3:#9B5DE5; --e3s:#F1E8FC;
-    --shadow:0 10px 24px rgba(74,55,40,.14);
-    --header-h:88px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--paper);color:var(--ink);
-       font-family:'Nunito',system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden}
-  ::selection{background:var(--amber);color:#4A3728}
-  button{font-family:inherit;cursor:pointer}
-  a{color:inherit}
-  :focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:8px}
-  body::-webkit-scrollbar{width:14px}
-  body::-webkit-scrollbar-track{background:#F3E7CF}
-  body::-webkit-scrollbar-thumb{background:linear-gradient(var(--green),var(--teal));border-radius:999px;border:3px solid #F3E7CF}
-  body::-webkit-scrollbar-thumb:hover{background:var(--green-d)}
-  body{scrollbar-color:var(--green) #F3E7CF;scrollbar-width:thin}
-
-  /* ---------- живой фон ---------- */
-  #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-  #bg .blobs{position:absolute;inset:0;background:
-    radial-gradient(620px 440px at 6% -6%, rgba(255,183,3,.22), transparent 65%),
-    radial-gradient(720px 520px at 102% 10%, rgba(76,201,240,.20), transparent 65%),
-    radial-gradient(660px 500px at 88% 102%, rgba(155,93,229,.16), transparent 65%),
-    radial-gradient(520px 420px at -2% 92%, rgba(63,163,77,.16), transparent 65%)}
-  #bg .board{position:absolute;inset:-30%;opacity:.05;transform:rotate(-5deg);
-    background:repeating-conic-gradient(var(--green) 0% 25%, transparent 25% 50%);
-    background-size:130px 130px;animation:drift 80s ease-in-out infinite alternate}
-  @keyframes drift{to{transform:rotate(-5deg) translate(3%,-2%)}}
-  #bg .grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
-  .fg{position:absolute;bottom:-25%;font-family:serif;opacity:.10;animation:rise linear infinite}
-  @keyframes rise{to{transform:translateY(-132vh) rotate(20deg)}}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
-
-  /* ---------- шапка ---------- */
-  header{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(255,246,232,.95);
-    backdrop-filter:blur(7px);border-bottom:4px solid var(--green);box-shadow:0 4px 16px rgba(74,55,40,.10)}
-  .bar{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 18px;flex-wrap:wrap}
-  .logo{display:flex;align-items:center;gap:10px;font-family:'Comfortaa';font-weight:700;font-size:19px;
-        color:var(--green-d);text-decoration:none;border:0;background:none;padding:0}
-  .logo .k{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));
-    display:grid;place-items:center;color:#fff;font-size:25px;box-shadow:var(--shadow);animation:bob 4s ease-in-out infinite}
-  nav{display:flex;gap:6px;margin-left:auto}
-  nav a{font-weight:900;font-size:15px;color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:999px;
-        transition:.2s;border:3px solid transparent;display:inline-flex;align-items:center;gap:7px}
-  nav a:hover{background:var(--e1s);color:var(--green-d);transform:translateY(-2px)}
-  nav a.active{background:linear-gradient(135deg,var(--green),var(--teal));color:#fff;border-bottom-color:var(--green-d);
-        box-shadow:var(--shadow)}
-  .stars-pill{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--amber);
-    border-radius:999px;padding:7px 15px;font-weight:900;color:var(--orange);box-shadow:var(--shadow);white-space:nowrap}
-  .sound-btn{width:48px;height:48px;border-radius:50%;border:3px solid var(--teal);background:#fff;
-    font-size:21px;box-shadow:var(--shadow);transition:.2s}
-  .sound-btn:hover{transform:scale(1.08) rotate(-6deg)}
-  .sound-btn.off{border-color:var(--ink2);opacity:.7}
-
-  main{max-width:1280px;margin:0 auto;padding:calc(var(--header-h) + 18px) 18px 30px;min-height:80vh}
-  .page{display:none}
-  .page.active{display:block;animation:pageIn .45s ease both}
-  @keyframes pageIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-
-  .big-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;
-    padding:14px 26px;font-weight:900;font-size:17px;color:#fff;
-    background:linear-gradient(135deg,var(--orange),var(--coral));border-bottom:5px solid #D96A00;
-    box-shadow:var(--shadow);transition:.15s;text-decoration:none}
-  .big-btn:hover{transform:translateY(-3px)}
-  .big-btn:active{transform:translateY(2px);border-bottom-width:2px}
-  .big-btn.green{background:linear-gradient(135deg,var(--green),var(--teal));border-bottom-color:var(--green-d)}
-  .big-btn.purple{background:linear-gradient(135deg,var(--purple),var(--sky));border-bottom-color:#6A3DB8}
-
-  /* ============================================================
-     СТРАНИЦА 1 · АЛЬБОМ
-  ============================================================ */
-  .album-hero{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;
-    background:#fff;border:4px solid var(--green);border-radius:28px;padding:24px 28px;box-shadow:var(--shadow);
-    position:relative;overflow:hidden;margin-bottom:22px}
-  .album-hero::before{content:'';position:absolute;inset:0;opacity:.05;pointer-events:none;
-    background:repeating-conic-gradient(var(--green) 0% 25%, transparent 25% 50%);background-size:34px 34px}
-  .mascot{flex:none;width:132px;height:132px;border-radius:24px;position:relative;z-index:1;
-    background:repeating-conic-gradient(#BDE6C3 0% 25%, #FFFDF4 25% 50%);background-size:33px 33px;
-    border:4px solid var(--green);box-shadow:var(--shadow);display:grid;place-items:center;transform:rotate(-3deg)}
-  .mascot span{font-size:74px;color:var(--green-d);animation:bob 3.5s ease-in-out infinite;text-shadow:0 8px 12px rgba(46,125,50,.3)}
-  .mascot .crown{position:absolute;top:-22px;right:-14px;font-size:38px;transform:rotate(18deg);animation:bob 3s .4s ease-in-out infinite}
-  .hero-txt{position:relative;z-index:1;min-width:240px}
-  .hero-txt h1{font-family:'Comfortaa';font-weight:700;font-size:clamp(26px,4vw,40px);margin:0 0 6px;line-height:1.15}
-  .hero-txt h1 em{font-style:normal;color:var(--orange)}
-  .hero-txt p{margin:0;font-weight:800;color:var(--ink2);font-size:16.5px;max-width:56ch}
-  .progress-card{position:relative;z-index:1;background:var(--paper);border:3px solid var(--amber);border-radius:20px;
-    padding:16px 20px;min-width:250px}
-  .progress-card .pc-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;margin-bottom:8px}
-  .progress-card .pc-top b{font-family:'Comfortaa';font-size:24px;color:var(--orange)}
-  .pbar{height:16px;border-radius:999px;background:#F3E7CF;overflow:hidden;border:2px solid #EBD9B8;position:relative}
-  .pbar i{display:block;height:100%;width:0;border-radius:999px;
-    background:linear-gradient(90deg,var(--amber),var(--orange),var(--green));transition:width .8s cubic-bezier(.22,.8,.3,1)}
-  .pc-note{font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:8px}
-  .pc-crown{position:absolute;right:-10px;top:-18px;font-size:34px;transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
-  .pc-crown.on{transform:scale(1) rotate(12deg)}
-
-  .album-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
-  .search{flex:1;min-width:240px;display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--teal);
-    border-radius:999px;padding:10px 18px;box-shadow:var(--shadow)}
-  .search input{flex:1;border:0;outline:0;background:none;font-family:inherit;font-weight:800;font-size:16px;color:var(--ink);min-width:0}
-  .search input::placeholder{color:#BBA98F}
-  .search .clr{border:0;background:var(--e2s);color:var(--red);border-radius:50%;width:30px;height:30px;font-weight:900;display:none}
-  .search.has .clr{display:block}
-  .filters{display:flex;gap:8px;flex-wrap:wrap}
-  .fchip{border:3px solid var(--fc,#3FA34D);background:#fff;color:var(--fc,#3FA34D);border-radius:999px;
-    padding:8px 16px;font-weight:900;font-size:13.5px;transition:.18s}
-  .fchip:hover{transform:translateY(-2px)}
-  .fchip.active{background:var(--fc);color:#fff;box-shadow:var(--shadow)}
-  .reset-btn{border:3px solid var(--ink2);background:#fff;color:var(--ink2);border-radius:50%;
-    width:46px;height:46px;font-size:19px;transition:.25s;box-shadow:var(--shadow)}
-  .reset-btn:hover{transform:rotate(-180deg);border-color:var(--coral);color:var(--coral)}
-
-  .album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:18px}
-  .achamp{position:relative;background:#fff;border:4px solid var(--mc);border-radius:22px;padding:12px 12px 14px;
-    text-align:center;box-shadow:0 8px 18px rgba(74,55,40,.12);transition:transform .22s,box-shadow .22s;
-    opacity:0;transform:translateY(22px);overflow:visible}
-  .achamp.in{opacity:1;transform:none}
-  .achamp:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 18px 32px rgba(74,55,40,.22)}
-  .achamp .aph{width:100%;aspect-ratio:3/3.6;border-radius:14px;overflow:hidden;background:var(--mcs);position:relative;margin-bottom:10px}
-  .achamp .aph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s}
-  .achamp:hover .aph img{transform:scale(1.07)}
-  .achamp .mav{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    background:linear-gradient(150deg,var(--mcs),#fff)}
-  .achamp .mav .g{font-size:64px;color:var(--mc);line-height:1}
-  .achamp .mav .t{font-size:11px;font-weight:900;color:var(--ink2)}
-  .achamp .num{position:absolute;top:-12px;left:-10px;width:46px;height:46px;border-radius:50%;background:var(--mc);
-    color:#fff;display:grid;place-items:center;font-family:'Comfortaa';font-weight:700;font-size:14px;
-    border:3px solid #fff;box-shadow:0 5px 10px rgba(0,0,0,.2);transform:rotate(-8deg);z-index:2}
-  .achamp .star{position:absolute;top:-14px;right:-10px;font-size:32px;z-index:2;
-    filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));transform:scale(0);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
-  .achamp.viewed .star{transform:scale(1)}
-  .achamp .nm{font-family:'Comfortaa';font-weight:700;font-size:16px;line-height:1.2;margin-bottom:3px}
-  .achamp .yr{font-weight:900;font-size:12.5px;color:var(--mc)}
-  .achamp .ct{font-weight:800;font-size:12px;color:var(--ink2);margin-top:2px}
-  .achamp .go{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) translateY(8px);opacity:0;
-    background:var(--mc);color:#fff;font-weight:900;font-size:12px;padding:5px 14px;border-radius:999px;
-    transition:.22s;white-space:nowrap;box-shadow:0 6px 12px rgba(0,0,0,.2)}
-  .achamp:hover .go{opacity:1;transform:translateX(-50%) translateY(0)}
-  .empty{grid-column:1/-1;text-align:center;padding:50px 20px;font-weight:900;color:var(--ink2);font-size:18px}
-  .empty .big{font-size:60px;display:block;margin-bottom:10px}
-
-  .ticker{overflow:hidden;border-block:3px dashed rgba(63,163,77,.35);margin:26px 0 0;background:rgba(255,255,255,.55);border-radius:14px}
-  .track{display:flex;width:max-content;animation:tick 70s linear infinite}
-  .ticker:hover .track{animation-play-state:paused}
-  @keyframes tick{to{transform:translateX(-50%)}}
-  .seq{display:flex;gap:12px;padding:10px 6px 10px 12px;white-space:nowrap}
-  .seq span{font-weight:800;font-size:13.5px;padding:5px 13px;border-radius:999px;background:#fff;border:2px solid var(--e1s);color:var(--ink)}
-  .seq b{color:var(--orange)}
-
-  /* ============================================================
-     СТРАНИЦА 2 · КАРТОЧКИ  (большое фото + управление справа)
-  ============================================================ */
-  .cards-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
-  .crumb{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:var(--green-d);text-decoration:none;
-    background:#fff;border:3px solid var(--green);border-radius:999px;padding:8px 18px;box-shadow:var(--shadow);transition:.2s}
-  .crumb:hover{transform:translateX(-4px)}
-  .cards-top h1{font-family:'Comfortaa';font-weight:700;font-size:clamp(22px,3vw,30px);margin:0}
-  .cards-top .hint{margin-left:auto;font-weight:800;color:var(--ink2);font-size:13.5px}
-
-  .cards-layout{display:grid;grid-template-columns:minmax(380px,520px) minmax(300px,1fr) 232px;gap:26px;align-items:start}
-  .photo-col{position:relative}
-  .polaroid{position:relative;background:#fff;padding:16px 16px 18px;border-radius:14px;
-    box-shadow:0 20px 44px rgba(74,55,40,.28);transform:rotate(-1.5deg);transition:transform .35s;margin:0}
-  .polaroid:hover{transform:rotate(0deg) scale(1.015)}
-  .tape{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-3deg);width:150px;height:34px;
-    background:var(--era);opacity:.85;border-radius:5px;z-index:4;box-shadow:0 4px 8px rgba(0,0,0,.12)}
-  .num-badge{position:absolute;top:-18px;left:-18px;z-index:5;width:78px;height:78px;border-radius:50%;
-    background:var(--era);color:#fff;display:grid;place-items:center;font-family:'Comfortaa';font-weight:700;
-    font-size:18px;box-shadow:0 8px 16px rgba(0,0,0,.25);border:4px solid #fff;transform:rotate(-8deg)}
-  .ph-box{position:relative;width:100%;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--eras)}
-  .ph-box img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-  .avatar{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
-    background:linear-gradient(150deg,var(--eras),#fff)}
-  .avatar .g{font-size:150px;color:var(--era);line-height:1}
-  .avatar .ini{font-family:'Comfortaa';font-weight:700;font-size:30px;color:var(--ink)}
-  .avatar .hint{font-size:14px;font-weight:800;color:var(--ink2)}
-  .shimmer::after{content:'';position:absolute;inset:0;
-    background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);animation:shim 1.6s infinite}
-  @keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-  .polaroid figcaption{text-align:center;font-weight:900;font-size:20px;padding-top:14px;color:var(--ink)}
-  .polaroid figcaption small{display:block;font-weight:900;color:var(--era);font-size:15px;margin-top:2px}
-  .era-pill{margin:22px auto 0;display:flex;justify-content:center}
-  .era-pill span{display:inline-flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--era);
-    color:var(--era);border-radius:999px;padding:8px 20px;font-weight:900;font-size:15px;box-shadow:var(--shadow)}
-
-  .info-col{background:#fff;border:4px solid var(--era);border-radius:26px;padding:28px 30px;box-shadow:var(--shadow);min-width:0}
-  .pop{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
-  .pop.in{opacity:1;transform:none}
-  .c-name{font-family:'Comfortaa';font-weight:700;font-size:clamp(26px,3.2vw,38px);margin:0 0 8px;line-height:1.15}
-  .c-nick{display:inline-block;background:var(--eras);color:var(--era);border-radius:999px;
-    padding:7px 18px;font-weight:900;font-size:15.5px;margin-bottom:16px}
-  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-  .meta span{display:inline-flex;align-items:center;gap:8px;background:var(--paper);border:2px solid #F0E4CE;
-    border-radius:14px;padding:9px 14px;font-weight:800;font-size:14.5px}
-  .meta b{color:var(--orange)}
-  .power{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,var(--eras),#fff);
-    border:3px solid var(--era);border-radius:20px;padding:16px 18px;margin-bottom:18px}
-  .power .bolt{flex:none;width:54px;height:54px;border-radius:50%;background:var(--era);color:#fff;
-    display:grid;place-items:center;font-size:27px;box-shadow:0 6px 12px rgba(0,0,0,.15)}
-  .power h3{margin:0 0 4px;font-family:'Comfortaa';font-size:15px;color:var(--era)}
-  .power p{margin:0;font-weight:800;font-size:17px}
-  .facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-  .facts li{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border-radius:16px;
-    padding:12px 15px;font-weight:700;font-size:15.5px;border:2px solid #F0E4CE;transition:.2s}
-  .facts li:hover{transform:translateX(6px);border-color:var(--era)}
-  .facts .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--era);
-    display:grid;place-items:center;font-size:20px}
-
-  /* правая колонка управления */
-  .rail{position:sticky;top:calc(var(--header-h) + 14px);background:#fff;border:4px solid var(--teal);
-    border-radius:24px;padding:18px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
-  .rail .counter{text-align:center;font-family:'Comfortaa';font-weight:700;font-size:30px;color:var(--ink);line-height:1}
-  .rail .counter small{display:block;font-family:'Nunito';font-weight:900;font-size:11.5px;color:var(--ink2);margin-top:4px;letter-spacing:.06em}
-  .rail .arrows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .nav-btn{height:66px;border-radius:18px;border:0;font-size:26px;color:#fff;
-    background:linear-gradient(135deg,var(--green),var(--teal));border-bottom:5px solid var(--green-d);
-    box-shadow:var(--shadow);transition:.15s}
-  .nav-btn:hover{transform:translateY(-3px)}
-  .nav-btn:active{transform:translateY(2px);border-bottom-width:2px}
-  .rail-btn{display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:16px;
-    padding:13px 12px;font-weight:900;font-size:14.5px;color:#fff;box-shadow:var(--shadow);transition:.15s;
-    border-bottom:4px solid rgba(0,0,0,.22);text-decoration:none}
-  .rail-btn:hover{transform:translateY(-3px)}
-  .rail-btn:active{transform:translateY(2px);border-bottom-width:2px}
-  .rail-btn.rand{background:linear-gradient(135deg,var(--amber),var(--orange))}
-  .rail-btn.auto{background:linear-gradient(135deg,var(--purple),var(--sky))}
-  .rail-btn.auto.on{animation:pulseBtn 1.4s infinite}
-  @keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(155,93,229,.5)}60%{box-shadow:0 0 0 12px rgba(155,93,229,0)}}
-  .rail-btn.album{background:linear-gradient(135deg,var(--green),#7CC576))}
-  .rail-btn.quiz{background:linear-gradient(135deg,var(--coral),var(--purple))}
-  .rail .starbox{background:var(--paper);border:3px dashed var(--amber);border-radius:16px;padding:12px;
-    text-align:center;font-weight:900;font-size:13.5px;color:var(--ink2)}
-  .rail .starbox .s{font-size:34px;display:block;transform:scale(.4);opacity:.35;transition:.4s cubic-bezier(.34,1.56,.64,1)}
-  .rail .starbox.got .s{transform:scale(1);opacity:1}
-  .rail .starbox.got{border-style:solid;color:var(--orange)}
-  .rail .keys{font-size:11.5px;font-weight:800;color:var(--ink2);text-align:center;line-height:1.7}
-  kbd{border:2px solid #E5D5B8;border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:#fff;
-    font-family:'Nunito';font-weight:900;font-size:11px;color:var(--ink)}
-
-  /* ============================================================
-     СТРАНИЦА 3 · ВИКТОРИНА
-  ============================================================ */
-  .quiz-wrap{max-width:960px;margin:0 auto}
-  .quiz-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-  .quiz-head h1{font-family:'Comfortaa';font-weight:700;font-size:clamp(24px,3.4vw,34px);margin:0}
-  .best-pill{margin-left:auto;background:#fff;border:3px solid var(--amber);border-radius:999px;
-    padding:8px 18px;font-weight:900;color:var(--orange);box-shadow:var(--shadow)}
-  .quiz{background:#fff;border-radius:28px;border:4px solid var(--purple);box-shadow:0 18px 40px rgba(74,55,40,.16);overflow:hidden}
-  .quiz-top{background:linear-gradient(120deg,var(--purple),var(--sky),var(--teal));color:#fff;padding:18px 24px;
-    display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .quiz-top .qt-title{font-family:'Comfortaa';font-weight:700;font-size:19px}
-  .quiz-top .qscore{font-weight:900;font-size:15px;background:rgba(255,255,255,.24);padding:7px 16px;border-radius:999px}
-  .quiz-top .qrestart{margin-left:auto;border:3px solid #fff;background:rgba(255,255,255,.18);color:#fff;
-    border-radius:999px;padding:8px 18px;font-weight:900;font-size:14px;transition:.2s}
-  .quiz-top .qrestart:hover{background:#fff;color:var(--purple)}
-  .quiz-body{padding:28px}
-  .q-start{text-align:center;padding:8px 0}
-  .q-start .big{font-size:70px;animation:bob 3s infinite;display:block}
-  .q-start p{font-weight:800;font-size:17px;color:var(--ink2);max-width:56ch;margin:12px auto 22px}
-  .q-settings{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
-  .q-set{background:var(--paper);border:3px solid var(--teal);border-radius:18px;padding:14px 18px;text-align:left}
-  .q-set label{display:block;font-weight:900;font-size:12.5px;color:var(--teal);margin-bottom:8px;letter-spacing:.05em}
-  .seg-ctl{display:flex;gap:6px}
-  .seg-ctl button{border:3px solid var(--teal);background:#fff;color:var(--teal);border-radius:12px;
-    padding:8px 16px;font-weight:900;font-size:15px;transition:.15s}
-  .seg-ctl button.active{background:var(--teal);color:#fff;box-shadow:var(--shadow)}
-  .q-dots{display:flex;justify-content:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
-  .q-dots i{width:15px;height:15px;border-radius:50%;background:#F0E4CE;transition:.3s}
-  .q-dots i.done{background:var(--green)}
-  .q-dots i.now{background:var(--amber);transform:scale(1.3)}
-  .q-text{font-family:'Comfortaa';font-weight:700;font-size:clamp(19px,2.6vw,26px);margin:0 0 22px;text-align:center;line-height:1.35}
-  .q-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .q-opts.n4{grid-template-columns:repeat(2,1fr)}
-  .q-opt{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--paper);
-    border:3px solid #F0E4CE;border-radius:20px;padding:18px 12px;font-weight:900;font-size:16.5px;
-    color:var(--ink);transition:.18s;border-bottom-width:6px}
-  .q-opt:hover:not(:disabled){transform:translateY(-5px);border-color:var(--teal);background:#fff}
-  .q-opt:disabled{cursor:default}
-  .q-opt .oph{width:88px;height:88px;border-radius:50%;overflow:hidden;border:4px solid var(--teal);background:var(--e1s);flex:none}
-  .q-opt .oph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-  .q-opt .oav{width:100%;height:100%;display:grid;place-items:center;font-size:40px;color:var(--green)}
-  .q-opt.correct{background:var(--e1s);border-color:var(--green);animation:winPop .5s}
-  .q-opt.wrong{background:var(--e2s);border-color:var(--red);animation:shake .45s}
-  @keyframes winPop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
-  .q-feed{text-align:center;font-weight:900;font-size:18px;min-height:32px;margin-top:18px}
-  .q-feed.good{color:var(--green-d)} .q-feed.bad{color:var(--red)}
-  .q-end{text-align:center;padding:8px 0}
-  .q-end .stars{font-size:56px;letter-spacing:10px;margin:6px 0}
-  .q-end h3{font-family:'Comfortaa';font-size:28px;margin:6px 0}
-  .q-end p{font-weight:800;color:var(--ink2);max-width:50ch;margin:0 auto 20px}
-  .q-end .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-
-  footer{margin-top:46px;padding:24px 18px 40px;text-align:center;font-weight:700;color:var(--ink2);font-size:13.5px;
-    border-top:3px dashed rgba(63,163,77,.3)}
-  #confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
-  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(150%);z-index:100;
-    background:#fff;border:4px solid var(--amber);border-radius:22px;padding:18px 24px;box-shadow:0 18px 40px rgba(74,55,40,.3);
-    font-weight:900;font-size:16.5px;display:flex;align-items:center;gap:14px;max-width:92vw;
-    transition:transform .5s cubic-bezier(.34,1.4,.64,1)}
-  .toast.show{transform:translateX(-50%) translateY(0)}
-  .toast .t-emoji{font-size:38px}
-  .toast button{border:0;background:var(--e1s);border-radius:50%;width:34px;height:34px;font-weight:900;color:var(--green-d);flex:none}
-  .vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-
-  /* ---------- адаптив ---------- */
-  @media (max-width:1120px){
-    .cards-layout{grid-template-columns:minmax(320px,440px) 1fr}
-    .rail{grid-column:1/-1;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center}
-    .rail .counter{min-width:110px}
-    .rail .arrows{grid-template-columns:66px 66px}
-    .rail-btn{flex:1;min-width:150px}
-    .rail .starbox{min-width:170px}
-    .rail .keys{width:100%}
-    .album-hero{grid-template-columns:auto 1fr}
-    .progress-card{grid-column:1/-1}
-  }
-  @media (max-width:760px){
-    :root{--header-h:132px}
-    .cards-layout{grid-template-columns:1fr}
-    .polaroid{max-width:440px;margin:0 auto}
-    .q-opts,.q-opts.n4{grid-template-columns:1fr}
-    .q-opt{flex-direction:row;justify-content:flex-start;text-align:left}
-    .album-hero{grid-template-columns:1fr;text-align:center}
-    .mascot{margin:0 auto}
-    nav{margin-left:0;width:100%;justify-content:center}
-    nav a{padding:9px 12px;font-size:13.5px}
-    .bar{justify-content:center}
-    .album-grid{grid-template-columns:repeat(2,1fr);gap:14px}
-    .achamp .nm{font-size:14px}
-    .cards-top .hint{display:none}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
+  /* Превью-оболочка (НЕ копировать в WordPress) */
+  html,body{margin:0;background:#FFF6E8;font-family:system-ui,sans-serif}
+  .demo-site-header{position:sticky;top:0;z-index:9999;height:64px;display:flex;align-items:center;
+    gap:14px;padding:0 22px;background:#20301F;color:#EFE6D2;border-bottom:3px solid #FFB703;
+    font-weight:800;letter-spacing:.02em}
+  .demo-site-header span{font-weight:600;opacity:.7;font-size:13px}
+  .demo-wrap{max-width:1860px;margin:0 auto;padding:22px 16px 60px}
+  @media (max-width:760px){.demo-site-header{height:44px;font-size:13px;padding:0 12px}
+    .demo-site-header span{display:none}.demo-wrap{padding:10px 8px 34px}}
 </style>
 </head>
 <body>
 
-<div id="bg"><div class="blobs"></div><div class="board"></div><div class="grain"></div></div>
-<canvas id="confetti"></canvas>
+<!-- Превью-шапка сайта (НЕ копировать в WordPress) -->
+<div class="demo-site-header">♞ SG Double <span>· демо-шапка темы (липкая) — блок ниже учитывает её высоту</span></div>
+<div class="demo-wrap">
 
-<header>
-  <div class="bar">
-    <button class="logo" id="logoBtn"><span class="k">♞</span>Шахматные короли</button>
-    <nav>
-      <a href="#/album" data-nav="album">📔 Альбом</a>
-      <a href="#/cards" data-nav="cards">🃏 Карточки</a>
-      <a href="#/quiz"  data-nav="quiz">🏆 Викторина</a>
+<!-- ══════════════ SG-CHAMPS:BEGIN ══════════════ -->
+<div id="sgch" class="sgch" tabindex="-1"
+     data-view=""
+     data-url-album="" data-url-cards="" data-url-quiz=""
+     data-max-width="1760" data-sticky-offset="auto" data-sound="on" data-photos="on" data-accent="#2E7D32">
+<style>
+/* ═══ всё изолировано в #sgch ═══ */
+#sgch{
+  --sgch-board:#2E7D32; --sgch-board2:#3FA34D; --sgch-cream:#FFF6E8; --sgch-wood:#8A5A2B;
+  --sgch-ink:#3D2B1F; --sgch-ink2:#8A7663; --sgch-line:#F0E4CE; --sgch-track:#F3E7CF;
+  --sgch-amber:#FFB703; --sgch-orange:#FB8500; --sgch-coral:#FF6B6B; --sgch-red:#E63946;
+  --sgch-sky:#4CC9F0; --sgch-teal:#219EBC; --sgch-purple:#9B5DE5;
+  --sgch-success:#2E7D32; --sgch-warn:#FFB703; --sgch-danger:#E63946; --sgch-info:#219EBC;
+  --sgch-e0:#F4A300; --sgch-e0s:#FFF1CC; --sgch-e1:#3FA34D; --sgch-e1s:#E3F5E6;
+  --sgch-e2:#FF6B6B; --sgch-e2s:#FFE7E7; --sgch-e3:#9B5DE5; --sgch-e3s:#F1E8FC;
+  --sgch-shadow:0 10px 24px rgba(61,43,31,.14);
+  --sgch-sticky-top:0px; --sgch-max:1760px; --sgch-nav-h:76px;
+  --sgch-colmin:212px; --sgch-phaspect:3/3.6; --sgch-cardname:15.5px; --sgch-gridgap:18px;
+  position:relative; width:100%; max-width:var(--sgch-max); margin:0 auto;
+  color:var(--sgch-ink); background:var(--sgch-cream);
+  font-family:'Nunito','Trebuchet MS',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:17px; line-height:1.55; border-radius:26px; overflow-x:clip;
+  box-shadow:0 14px 40px rgba(61,43,31,.12); isolation:isolate;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+}
+#sgch.sgch-d-lg{--sgch-colmin:264px;--sgch-phaspect:3/3.8;--sgch-cardname:17px;--sgch-gridgap:22px}
+#sgch.sgch-d-sm{--sgch-colmin:152px;--sgch-phaspect:3/3.1;--sgch-cardname:13px;--sgch-gridgap:14px}
+#sgch,#sgch *,#sgch *::before,#sgch *::after{box-sizing:border-box}
+#sgch h1,#sgch h2,#sgch h3,#sgch h4,#sgch p,#sgch ul,#sgch li,#sgch figure,#sgch blockquote{margin:0;padding:0}
+#sgch ul{list-style:none}
+#sgch img{max-width:100%;display:block;border:0;box-shadow:none}
+#sgch button{font-family:inherit;font-size:inherit;line-height:inherit;color:inherit;background:none;border:0;
+  margin:0;cursor:pointer;text-transform:none;letter-spacing:normal;box-shadow:none}
+#sgch a{color:inherit;text-decoration:none;box-shadow:none}
+#sgch input{font-family:inherit}
+#sgch :focus-visible{outline:3px solid var(--sgch-teal);outline-offset:2px;border-radius:9px}
+#sgch ::selection{background:var(--sgch-amber);color:#3D2B1F}
+#sgch .sgch-scroll::-webkit-scrollbar{height:13px;width:13px}
+#sgch .sgch-scroll::-webkit-scrollbar-track{background:var(--sgch-track);border-radius:99px}
+#sgch .sgch-scroll::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--sgch-board2),var(--sgch-teal));
+  border-radius:99px;border:3px solid var(--sgch-track)}
+#sgch .sgch-scroll::-webkit-scrollbar-thumb:hover{background:var(--sgch-board)}
+#sgch .sgch-scroll{scrollbar-color:var(--sgch-board2) var(--sgch-track);scrollbar-width:thin}
+
+/* фон блока */
+#sgch .sgch-bg{position:absolute;inset:0;overflow:hidden;border-radius:26px;z-index:0;pointer-events:none}
+#sgch .sgch-blobs{position:absolute;inset:0;background:
+  radial-gradient(680px 460px at 3% -8%, rgba(255,183,3,.24), transparent 64%),
+  radial-gradient(760px 520px at 103% 6%, rgba(76,201,240,.22), transparent 64%),
+  radial-gradient(680px 500px at 92% 104%, rgba(155,93,229,.17), transparent 64%),
+  radial-gradient(560px 440px at -3% 96%, rgba(63,163,77,.18), transparent 64%)}
+#sgch .sgch-boardpat{position:absolute;inset:-28%;opacity:.055;transform:rotate(-5deg);
+  background:repeating-conic-gradient(var(--sgch-board2) 0% 25%, transparent 25% 50%);
+  background-size:128px 128px;animation:sgch-drift 80s ease-in-out infinite alternate}
+@keyframes sgch-drift{to{transform:rotate(-5deg) translate(3%,-2%)}}
+#sgch .sgch-grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='130'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='130' height='130' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+#sgch .sgch-fg{position:absolute;bottom:-22%;font-family:serif;opacity:.1;animation:sgch-rise linear infinite}
+@keyframes sgch-rise{to{transform:translateY(-125vh) rotate(20deg)}}
+@keyframes sgch-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+#sgch.sgch-idle .sgch-boardpat,#sgch.sgch-idle .sgch-fg,#sgch.sgch-idle .sgch-track,
+#sgch.sgch-idle .sgch-mascot span,#sgch.sgch-idle .sgch-logo .k,#sgch.sgch-idle .sgch-spot::after{animation-play-state:paused}
+
+#sgch .sgch-shell{position:relative;z-index:1;padding:0 clamp(12px,1.6vw,28px) 22px}
+
+/* ═══ липкая навигация блока (ПК) ═══ */
+#sgch .sgch-nav{position:sticky;top:var(--sgch-sticky-top);z-index:30;display:flex;align-items:center;
+  gap:12px;flex-wrap:wrap;padding:12px 16px;margin:0 0 18px;background:rgba(255,246,232,.96);
+  backdrop-filter:blur(7px);border-bottom:4px solid var(--sgch-board2);border-radius:0 0 20px 20px;
+  box-shadow:0 6px 18px rgba(61,43,31,.1)}
+#sgch .sgch-logo{display:flex;align-items:center;gap:10px;font-family:'Comfortaa','Nunito',sans-serif;
+  font-weight:700;font-size:19px;color:var(--sgch-board);flex:none}
+#sgch .sgch-logo .k{width:44px;height:44px;border-radius:50%;flex:none;
+  background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));display:grid;place-items:center;
+  color:#fff;font-size:25px;box-shadow:var(--sgch-shadow);animation:sgch-bob 4s ease-in-out infinite}
+#sgch .sgch-tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+#sgch .sgch-tabs a{font-weight:900;font-size:15.5px;padding:11px 20px;border-radius:99px;border:3px solid transparent;
+  display:inline-flex;align-items:center;gap:8px;transition:transform .2s,background .2s,color .2s;white-space:nowrap}
+#sgch .sgch-tabs a i{font-style:normal;font-size:15px;line-height:1}
+#sgch .sgch-tabs a:hover{background:var(--sgch-e1s);color:var(--sgch-board);transform:translateY(-2px)}
+#sgch .sgch-tabs a.sgch-on{background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));color:#fff;
+  border-bottom-color:var(--sgch-board);box-shadow:var(--sgch-shadow)}
+#sgch .sgch-stars{display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--sgch-amber);
+  border-radius:99px;padding:8px 16px;font-weight:900;color:var(--sgch-orange);box-shadow:var(--sgch-shadow);
+  white-space:nowrap;flex:none}
+#sgch .sgch-sound{width:48px;height:48px;flex:none;border-radius:50%;border:3px solid var(--sgch-teal);
+  background:#fff;font-size:21px;box-shadow:var(--sgch-shadow);transition:transform .2s}
+#sgch .sgch-sound:hover{transform:scale(1.08) rotate(-6deg)}
+#sgch .sgch-sound.sgch-off{border-color:var(--sgch-ink2);opacity:.72}
+
+#sgch .sgch-view{display:none;scroll-margin-top:calc(var(--sgch-sticky-top) + var(--sgch-nav-h) + 14px)}
+#sgch .sgch-view.sgch-on{display:block;animation:sgch-pagein .45s ease both}
+@keyframes sgch-pagein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+#sgch .sgch-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:99px;
+  padding:14px 26px;font-weight:900;font-size:16.5px;color:#fff;background:linear-gradient(135deg,var(--sgch-orange),var(--sgch-coral));
+  border-bottom:5px solid #D96A00;box-shadow:var(--sgch-shadow);transition:transform .15s}
+#sgch .sgch-btn:hover{transform:translateY(-3px)}
+#sgch .sgch-btn:active{transform:translateY(2px);border-bottom-width:2px}
+#sgch .sgch-btn.sgch-green{background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));border-bottom-color:var(--sgch-board)}
+#sgch .sgch-btn.sgch-purple{background:linear-gradient(135deg,var(--sgch-purple),var(--sgch-sky));border-bottom-color:#6A3DB8}
+#sgch .sgch-btn.sgch-gold{background:linear-gradient(120deg,#F4A300,var(--sgch-orange),var(--sgch-coral));border-bottom-color:#C86A00}
+#sgch .sgch-crumb{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:var(--sgch-board);
+  background:#fff;border:3px solid var(--sgch-board2);border-radius:99px;padding:9px 20px;
+  box-shadow:var(--sgch-shadow);transition:transform .2s}
+#sgch .sgch-crumb:hover{transform:translateX(-4px)}
+
+/* ═══ АЛЬБОМ ═══ */
+#sgch .sgch-hero{display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center;background:#fff;
+  border:4px solid var(--sgch-board2);border-radius:26px;padding:18px 26px;box-shadow:var(--sgch-shadow);
+  position:relative;overflow:hidden;margin-bottom:14px}
+#sgch .sgch-hero::before{content:'';position:absolute;inset:0;opacity:.05;pointer-events:none;
+  background:repeating-conic-gradient(var(--sgch-board2) 0% 25%, transparent 25% 50%);background-size:34px 34px}
+#sgch .sgch-mascot{width:112px;height:112px;flex:none;border-radius:22px;position:relative;z-index:1;
+  background:repeating-conic-gradient(#BDE6C3 0% 25%, #FFFDF4 25% 50%);background-size:28px 28px;
+  border:4px solid var(--sgch-board2);box-shadow:var(--sgch-shadow);display:grid;place-items:center;transform:rotate(-3deg)}
+#sgch .sgch-mascot span{font-size:62px;color:var(--sgch-board);animation:sgch-bob 3.5s ease-in-out infinite;
+  text-shadow:0 8px 12px rgba(46,125,50,.3)}
+#sgch .sgch-mascot .sgch-crown{position:absolute;top:-20px;right:-14px;font-size:34px;transform:rotate(18deg);
+  animation:sgch-bob 3s .4s ease-in-out infinite}
+#sgch .sgch-htxt{position:relative;z-index:1;min-width:230px}
+#sgch .sgch-htxt h1{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;
+  font-size:clamp(25px,2.5vw,40px);line-height:1.12;margin-bottom:5px}
+#sgch .sgch-htxt h1 em{font-style:normal;color:var(--sgch-orange)}
+#sgch .sgch-htxt p{font-weight:800;color:var(--sgch-ink2);font-size:16px;max-width:70ch}
+#sgch .sgch-prog{position:relative;z-index:1;background:var(--sgch-cream);border:3px solid var(--sgch-amber);
+  border-radius:20px;padding:14px 20px;min-width:270px}
+#sgch .sgch-prog .top{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;margin-bottom:8px}
+#sgch .sgch-prog .top b{font-family:'Comfortaa','Nunito',sans-serif;font-size:24px;color:var(--sgch-orange)}
+#sgch .sgch-pbar{height:15px;border-radius:99px;background:var(--sgch-track);border:2px solid #EBD9B8;overflow:hidden}
+#sgch .sgch-pbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--sgch-amber),var(--sgch-orange),var(--sgch-board2));
+  transition:width .8s cubic-bezier(.22,.8,.3,1)}
+#sgch .sgch-prog .note{font-size:12.5px;font-weight:800;color:var(--sgch-ink2);margin-top:8px}
+#sgch .sgch-prog .big-crown{position:absolute;right:-10px;top:-18px;font-size:33px;transform:scale(0);
+  transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+#sgch .sgch-prog .big-crown.sgch-on{transform:scale(1) rotate(12deg)}
+
+/* витрина нового чемпиона */
+#sgch .sgch-spot{position:relative;display:flex;align-items:center;gap:18px;overflow:hidden;
+  background:linear-gradient(115deg,#FFF1CC,#FFE7E7 45%,#F1E8FC);
+  border:4px solid var(--sgch-amber);border-radius:22px;padding:12px 18px;margin-bottom:14px;
+  box-shadow:var(--sgch-shadow)}
+#sgch .sgch-spot::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.6) 50%,transparent 66%);
+  transform:translateX(-100%);animation:sgch-sheen 5.5s ease-in-out infinite}
+@keyframes sgch-sheen{0%,72%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+#sgch .sgch-spot-ph{width:76px;height:76px;flex:none;border-radius:50%;overflow:hidden;background:#fff;
+  border:4px solid var(--sgch-amber);box-shadow:0 6px 14px rgba(61,43,31,.2);position:relative;z-index:1}
+#sgch .sgch-spot-ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+#sgch .sgch-spot-ph .sgch-mav{border-radius:50%}
+#sgch .sgch-spot-ph .sgch-mav .g{font-size:38px}
+#sgch .sgch-spot-ph .sgch-mav .t{display:none}
+#sgch .sgch-spot-txt{position:relative;z-index:1;min-width:0;flex:1}
+#sgch .sgch-spot-badge{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--sgch-orange);
+  color:var(--sgch-orange);border-radius:99px;padding:3px 12px;font-weight:900;font-size:11.5px;letter-spacing:.06em;margin-bottom:4px}
+#sgch .sgch-spot-txt b{display:block;font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:22px;line-height:1.2}
+#sgch .sgch-spot-txt small{display:block;font-weight:800;color:var(--sgch-ink2);font-size:13.5px}
+#sgch .sgch-spot .sgch-btn{position:relative;z-index:1;flex:none;padding:12px 22px;font-size:15px}
+
+#sgch .sgch-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+#sgch .sgch-search{flex:1;min-width:230px;display:flex;align-items:center;gap:10px;background:#fff;
+  border:3px solid var(--sgch-teal);border-radius:99px;padding:9px 18px;box-shadow:var(--sgch-shadow)}
+#sgch .sgch-search input{flex:1;min-width:0;border:0;outline:0;background:none;font-weight:800;font-size:16px;
+  color:var(--sgch-ink);padding:0;height:auto;box-shadow:none}
+#sgch .sgch-search input::placeholder{color:#BBA98F}
+#sgch .sgch-search .clr{display:none;width:32px;height:32px;flex:none;border-radius:50%;
+  background:var(--sgch-e2s);color:var(--sgch-red);font-weight:900}
+#sgch .sgch-search.sgch-has .clr{display:block}
+#sgch .sgch-filters{display:flex;gap:8px;flex-wrap:wrap}
+#sgch .sgch-fchip{border:3px solid var(--fc);background:#fff;color:var(--fc);border-radius:99px;
+  padding:9px 16px;font-weight:900;font-size:13.5px;transition:transform .18s,background .18s,color .18s;min-height:44px}
+#sgch .sgch-fchip:hover{transform:translateY(-2px)}
+#sgch .sgch-fchip.sgch-on{background:var(--fc);color:#fff;box-shadow:var(--sgch-shadow)}
+#sgch .sgch-seg{display:flex;gap:6px}
+#sgch .sgch-seg button{border:3px solid var(--sgch-teal);background:#fff;color:var(--sgch-teal);border-radius:12px;
+  padding:9px 14px;font-weight:900;font-size:14px;transition:background .15s,color .15s;min-height:44px;
+  display:inline-flex;align-items:center;gap:6px}
+#sgch .sgch-seg button.sgch-on{background:var(--sgch-teal);color:#fff;box-shadow:var(--sgch-shadow)}
+#sgch .sgch-seg button i{font-style:normal}
+#sgch .sgch-iconbtn{width:48px;height:48px;flex:none;border-radius:50%;border:3px solid var(--sgch-ink2);
+  background:#fff;color:var(--sgch-ink2);font-size:19px;box-shadow:var(--sgch-shadow);transition:transform .25s,color .2s,border-color .2s}
+#sgch .sgch-iconbtn:hover{transform:rotate(-180deg);border-color:var(--sgch-coral);color:var(--sgch-coral)}
+#sgch .sgch-iconbtn.sgch-photo{border-color:var(--sgch-teal);color:var(--sgch-teal)}
+#sgch .sgch-iconbtn.sgch-photo:hover{transform:scale(1.08);border-color:var(--sgch-board2);color:var(--sgch-board)}
+#sgch .sgch-iconbtn.sgch-busy{animation:sgch-spin 1s linear infinite}
+@keyframes sgch-spin{to{transform:rotate(360deg)}}
+
+#sgch .sgch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--sgch-colmin),1fr));gap:var(--sgch-gridgap)}
+#sgch .sgch-achamp{position:relative;background:#fff;border:4px solid var(--mc);border-radius:22px;
+  padding:11px 11px 13px;text-align:center;box-shadow:0 8px 18px rgba(61,43,31,.12);
+  transition:transform .22s,box-shadow .22s;opacity:0;transform:translateY(20px);display:block;width:100%}
+#sgch .sgch-achamp.sgch-in{opacity:1;transform:none}
+#sgch .sgch-achamp:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:0 18px 32px rgba(61,43,31,.22)}
+#sgch .sgch-achamp.sgch-reigning{box-shadow:0 0 0 4px rgba(244,163,0,.28),0 10px 22px rgba(61,43,31,.18)}
+#sgch .sgch-aph{width:100%;aspect-ratio:var(--sgch-phaspect);border-radius:14px;overflow:hidden;background:var(--mcs);
+  position:relative;margin-bottom:9px}
+#sgch .sgch-aph img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s}
+#sgch .sgch-achamp:hover .sgch-aph img{transform:scale(1.07)}
+#sgch .sgch-mav{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;background:linear-gradient(150deg,var(--mcs),#fff)}
+#sgch .sgch-mav .g{font-size:58px;color:var(--mc);line-height:1}
+#sgch .sgch-mav .t{font-size:10.5px;font-weight:900;color:var(--sgch-ink2)}
+#sgch .sgch-achamp .num{position:absolute;top:-12px;left:-10px;width:44px;height:44px;border-radius:50%;
+  background:var(--mc);color:#fff;display:grid;place-items:center;font-family:'Comfortaa','Nunito',sans-serif;
+  font-weight:700;font-size:13px;border:3px solid #fff;box-shadow:0 5px 10px rgba(0,0,0,.2);transform:rotate(-8deg);z-index:2}
+#sgch .sgch-achamp .star{position:absolute;top:-14px;right:-10px;font-size:30px;z-index:2;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));transform:scale(0);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+#sgch .sgch-achamp.sgch-viewed .star{transform:scale(1)}
+#sgch .sgch-achamp .tag{position:absolute;bottom:6px;left:6px;z-index:2;background:rgba(255,255,255,.94);
+  border:2px solid var(--sgch-amber);color:var(--sgch-orange);border-radius:99px;padding:2px 9px;
+  font-weight:900;font-size:10.5px;white-space:nowrap}
+#sgch .sgch-achamp .ribbon{position:absolute;bottom:6px;right:6px;z-index:2;background:var(--sgch-coral);
+  color:#fff;border-radius:99px;padding:2px 9px;font-weight:900;font-size:10.5px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+#sgch .sgch-achamp .nm{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:var(--sgch-cardname);line-height:1.2;margin-bottom:3px}
+#sgch .sgch-achamp .yr{font-weight:900;font-size:12px;color:var(--mc)}
+#sgch .sgch-achamp .ct{font-weight:800;font-size:11.5px;color:var(--sgch-ink2);margin-top:2px}
+#sgch.sgch-d-sm .sgch-achamp .ct{display:none}
+#sgch .sgch-achamp .go{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) translateY(8px);opacity:0;
+  background:var(--mc);color:#fff;font-weight:900;font-size:12px;padding:5px 14px;border-radius:99px;
+  transition:.22s;white-space:nowrap;box-shadow:0 6px 12px rgba(0,0,0,.2)}
+#sgch .sgch-achamp:hover .go{opacity:1;transform:translateX(-50%) translateY(0)}
+#sgch .sgch-empty{grid-column:1/-1;text-align:center;padding:46px 20px;font-weight:900;color:var(--sgch-ink2);font-size:18px}
+#sgch .sgch-empty .big{font-size:58px;display:block;margin-bottom:10px}
+#sgch .sgch-ticker{overflow:hidden;border-block:3px dashed rgba(63,163,77,.35);margin-top:20px;
+  background:rgba(255,255,255,.55);border-radius:14px}
+#sgch .sgch-track{display:flex;width:max-content;animation:sgch-tick 80s linear infinite}
+#sgch .sgch-ticker:hover .sgch-track{animation-play-state:paused}
+@keyframes sgch-tick{to{transform:translateX(-50%)}}
+#sgch .sgch-seq{display:flex;gap:12px;padding:9px 6px 9px 12px;white-space:nowrap}
+#sgch .sgch-seq span{font-weight:800;font-size:13px;padding:5px 13px;border-radius:99px;background:#fff;
+  border:2px solid var(--sgch-e1s)}
+#sgch .sgch-seq b{color:var(--sgch-orange)}
+
+/* ═══ КАРТОЧКИ ═══ */
+#sgch .sgch-ctop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+#sgch .sgch-ctop h1{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:clamp(21px,2vw,30px)}
+#sgch .sgch-ctop .hint{margin-left:auto;font-weight:800;color:var(--sgch-ink2);font-size:13.5px}
+#sgch .sgch-clayout{display:grid;grid-template-columns:minmax(380px,540px) minmax(300px,1fr) 250px;gap:26px;align-items:start}
+#sgch .sgch-pcol{position:relative}
+#sgch .sgch-polaroid{position:relative;background:#fff;padding:16px;border-radius:14px;
+  box-shadow:0 20px 44px rgba(61,43,31,.28);transform:rotate(-1.5deg);transition:transform .35s}
+#sgch .sgch-polaroid:hover{transform:rotate(0) scale(1.01)}
+#sgch .sgch-tape{position:absolute;top:-16px;left:50%;transform:translateX(-50%) rotate(-3deg);width:148px;height:33px;
+  background:var(--era);opacity:.86;border-radius:5px;z-index:4;box-shadow:0 4px 8px rgba(0,0,0,.12)}
+#sgch .sgch-nbadge{position:absolute;top:-18px;left:-18px;z-index:5;width:76px;height:76px;border-radius:50%;
+  background:var(--era);color:#fff;display:grid;place-items:center;font-family:'Comfortaa','Nunito',sans-serif;
+  font-weight:700;font-size:17px;box-shadow:0 8px 16px rgba(0,0,0,.25);border:4px solid #fff;transform:rotate(-8deg)}
+#sgch .sgch-phbox{position:relative;width:100%;aspect-ratio:4/5;max-height:min(56vh,600px);
+  border-radius:8px;overflow:hidden;background:var(--eras)}
+#sgch .sgch-phbox img{width:100%;height:100%;object-fit:cover;object-position:top}
+#sgch .sgch-avatar{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:linear-gradient(150deg,var(--eras),#fff)}
+#sgch .sgch-avatar .g{font-size:140px;color:var(--era);line-height:1}
+#sgch .sgch-avatar .ini{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:28px}
+#sgch .sgch-avatar .hint{font-size:14px;font-weight:800;color:var(--sgch-ink2)}
+#sgch .sgch-shimmer::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);animation:sgch-shim 1.6s infinite}
+@keyframes sgch-shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+#sgch .sgch-polaroid figcaption{text-align:center;font-weight:900;font-size:20px;padding-top:12px}
+#sgch .sgch-polaroid figcaption small{display:block;font-weight:900;color:var(--era);font-size:15px;margin-top:2px}
+#sgch .sgch-erapill{display:flex;justify-content:center;margin-top:18px}
+#sgch .sgch-erapill span{display:inline-flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--era);
+  color:var(--era);border-radius:99px;padding:8px 20px;font-weight:900;font-size:15px;box-shadow:var(--sgch-shadow)}
+#sgch .sgch-icol{background:#fff;border:4px solid var(--era);border-radius:26px;padding:26px 30px;
+  box-shadow:var(--sgch-shadow);min-width:0}
+#sgch .sgch-pop{opacity:0;transform:translateY(15px);transition:opacity .45s ease,transform .45s ease}
+#sgch .sgch-pop.sgch-in{opacity:1;transform:none}
+#sgch .sgch-cname{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:clamp(25px,2.3vw,38px);
+  line-height:1.14;margin-bottom:8px}
+#sgch .sgch-cnick{display:inline-block;background:var(--eras);color:var(--era);border-radius:99px;
+  padding:7px 18px;font-weight:900;font-size:15.5px;margin-bottom:14px}
+#sgch .sgch-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+#sgch .sgch-meta span{display:inline-flex;align-items:center;gap:8px;background:var(--sgch-cream);
+  border:2px solid var(--sgch-line);border-radius:14px;padding:9px 14px;font-weight:800;font-size:14.5px}
+#sgch .sgch-meta b{color:var(--sgch-orange)}
+#sgch .sgch-power{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,var(--eras),#fff);
+  border:3px solid var(--era);border-radius:20px;padding:16px 18px;margin-bottom:16px}
+#sgch .sgch-power .bolt{flex:none;width:53px;height:53px;border-radius:50%;background:var(--era);color:#fff;
+  display:grid;place-items:center;font-size:26px;box-shadow:0 6px 12px rgba(0,0,0,.15)}
+#sgch .sgch-power h3{font-family:'Comfortaa','Nunito',sans-serif;font-size:15px;color:var(--era);margin-bottom:4px}
+#sgch .sgch-power p{font-weight:800;font-size:17px}
+#sgch .sgch-facts{display:flex;flex-direction:column;gap:10px}
+#sgch .sgch-facts li{display:flex;gap:12px;align-items:flex-start;background:var(--sgch-cream);border-radius:16px;
+  padding:12px 15px;font-weight:700;font-size:15.5px;border:2px solid var(--sgch-line);transition:transform .2s,border-color .2s}
+#sgch .sgch-facts li:hover{transform:translateX(6px);border-color:var(--era)}
+#sgch .sgch-facts .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--era);
+  display:grid;place-items:center;font-size:20px}
+#sgch .sgch-rail{position:sticky;top:calc(var(--sgch-sticky-top) + var(--sgch-nav-h) + 12px);
+  background:#fff;border:4px solid var(--sgch-teal);border-radius:24px;padding:18px 16px;
+  box-shadow:var(--sgch-shadow);display:flex;flex-direction:column;gap:12px}
+#sgch .sgch-rail .counter{text-align:center;font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:30px;line-height:1}
+#sgch .sgch-rail .counter small{display:block;font-family:'Nunito',sans-serif;font-weight:900;font-size:11.5px;
+  color:var(--sgch-ink2);margin-top:4px;letter-spacing:.06em}
+#sgch .sgch-arrows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sgch .sgch-navbtn{height:66px;border-radius:18px;font-size:26px;color:#fff;
+  background:linear-gradient(135deg,var(--sgch-board2),var(--sgch-teal));border-bottom:5px solid var(--sgch-board);
+  box-shadow:var(--sgch-shadow);transition:transform .15s}
+#sgch .sgch-navbtn:hover{transform:translateY(-3px)}
+#sgch .sgch-navbtn:active{transform:translateY(2px);border-bottom-width:2px}
+#sgch .sgch-rbtn{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:16px;padding:13px 12px;
+  font-weight:900;font-size:14.5px;color:#fff;box-shadow:var(--sgch-shadow);transition:transform .15s;
+  border-bottom:4px solid rgba(0,0,0,.22);min-height:48px}
+#sgch .sgch-rbtn:hover{transform:translateY(-3px)}
+#sgch .sgch-rbtn:active{transform:translateY(2px);border-bottom-width:2px}
+#sgch .sgch-rbtn.sgch-rand{background:linear-gradient(135deg,var(--sgch-amber),var(--sgch-orange))}
+#sgch .sgch-rbtn.sgch-auto{background:linear-gradient(135deg,var(--sgch-purple),var(--sgch-sky))}
+#sgch .sgch-rbtn.sgch-auto.sgch-on{animation:sgch-pulse 1.4s infinite}
+@keyframes sgch-pulse{0%,100%{box-shadow:0 0 0 0 rgba(155,93,229,.5)}60%{box-shadow:0 0 0 12px rgba(155,93,229,0)}}
+#sgch .sgch-rbtn.sgch-toalbum{background:linear-gradient(135deg,var(--sgch-board2),#7CC576)}
+#sgch .sgch-rbtn.sgch-toquiz{background:linear-gradient(135deg,var(--sgch-coral),var(--sgch-purple))}
+#sgch .sgch-starbox{background:var(--sgch-cream);border:3px dashed var(--sgch-amber);border-radius:16px;
+  padding:12px;text-align:center;font-weight:900;font-size:13.5px;color:var(--sgch-ink2)}
+#sgch .sgch-starbox .s{font-size:33px;display:block;transform:scale(.4);opacity:.35;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+#sgch .sgch-starbox.sgch-got{border-style:solid;color:var(--sgch-orange)}
+#sgch .sgch-starbox.sgch-got .s{transform:scale(1);opacity:1}
+#sgch .sgch-keys{font-size:11.5px;font-weight:800;color:var(--sgch-ink2);text-align:center;line-height:1.8}
+#sgch kbd{border:2px solid #E5D5B8;border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:#fff;
+  font-family:'Nunito',sans-serif;font-weight:900;font-size:11px}
+
+/* ═══ ВИКТОРИНА ═══ */
+#sgch .sgch-qwrap{max-width:1040px;margin:0 auto}
+#sgch .sgch-qhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+#sgch .sgch-qhead h1{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:clamp(23px,2.2vw,34px)}
+#sgch .sgch-best{margin-left:auto;background:#fff;border:3px solid var(--sgch-amber);border-radius:99px;
+  padding:9px 20px;font-weight:900;color:var(--sgch-orange);box-shadow:var(--sgch-shadow)}
+#sgch .sgch-quiz{background:#fff;border-radius:28px;border:4px solid var(--sgch-purple);
+  box-shadow:0 18px 40px rgba(61,43,31,.16);overflow:hidden}
+#sgch .sgch-qtop{background:linear-gradient(120deg,var(--sgch-purple),var(--sgch-sky),var(--sgch-teal));
+  color:#fff;padding:17px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#sgch .sgch-qtop .t{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:19px}
+#sgch .sgch-qtop .sc{font-weight:900;font-size:15px;background:rgba(255,255,255,.24);padding:8px 18px;border-radius:99px}
+#sgch .sgch-qtop .rs{margin-left:auto;border:3px solid #fff;background:rgba(255,255,255,.18);color:#fff;
+  border-radius:99px;padding:9px 18px;font-weight:900;font-size:14px;transition:background .2s,color .2s;min-height:44px}
+#sgch .sgch-qtop .rs:hover{background:#fff;color:var(--sgch-purple)}
+#sgch .sgch-qbody{padding:28px}
+#sgch .sgch-qstart{text-align:center}
+#sgch .sgch-qstart .big{font-size:70px;display:block;animation:sgch-bob 3s infinite}
+#sgch .sgch-qstart p{font-weight:800;font-size:17px;color:var(--sgch-ink2);max-width:60ch;margin:12px auto 22px}
+#sgch .sgch-qsets{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+#sgch .sgch-qset{background:var(--sgch-cream);border:3px solid var(--sgch-teal);border-radius:18px;padding:14px 18px;text-align:left}
+#sgch .sgch-qset label{display:block;font-weight:900;font-size:12.5px;color:var(--sgch-teal);margin-bottom:8px;letter-spacing:.05em}
+#sgch .sgch-qdots{display:flex;justify-content:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+#sgch .sgch-qdots i{width:15px;height:15px;border-radius:50%;background:var(--sgch-line);transition:.3s}
+#sgch .sgch-qdots i.done{background:var(--sgch-board2)}
+#sgch .sgch-qdots i.now{background:var(--sgch-amber);transform:scale(1.3)}
+#sgch .sgch-qtext{font-family:'Comfortaa','Nunito',sans-serif;font-weight:700;font-size:clamp(18px,1.8vw,27px);
+  line-height:1.35;text-align:center;margin-bottom:22px}
+#sgch .sgch-qopts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#sgch .sgch-qopts.n4{grid-template-columns:repeat(4,1fr)}
+#sgch .sgch-qopt{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--sgch-cream);
+  border:3px solid var(--sgch-line);border-bottom-width:6px;border-radius:20px;padding:18px 12px;
+  font-weight:900;font-size:16.5px;transition:transform .18s,border-color .18s,background .18s;min-height:48px}
+#sgch .sgch-qopt:hover:not(:disabled){transform:translateY(-5px);border-color:var(--sgch-teal);background:#fff}
+#sgch .sgch-qopt:disabled{cursor:default}
+#sgch .sgch-oph{width:92px;height:92px;flex:none;border-radius:50%;overflow:hidden;border:4px solid var(--sgch-teal);background:var(--sgch-e1s)}
+#sgch .sgch-oph img{width:100%;height:100%;object-fit:cover;object-position:top}
+#sgch .sgch-oav{width:100%;height:100%;display:grid;place-items:center;font-size:40px;color:var(--sgch-board2)}
+#sgch .sgch-qopt.correct{background:var(--sgch-e1s);border-color:var(--sgch-success);animation:sgch-win .5s}
+#sgch .sgch-qopt.wrong{background:var(--sgch-e2s);border-color:var(--sgch-danger);animation:sgch-shake .45s}
+@keyframes sgch-win{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes sgch-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+#sgch .sgch-qfeed{text-align:center;font-weight:900;font-size:18px;min-height:32px;margin-top:18px}
+#sgch .sgch-qfeed.good{color:var(--sgch-success)}
+#sgch .sgch-qfeed.bad{color:var(--sgch-danger)}
+#sgch .sgch-qend{text-align:center}
+#sgch .sgch-qend .stars{font-size:56px;letter-spacing:10px;margin:6px 0}
+#sgch .sgch-qend h3{font-family:'Comfortaa','Nunito',sans-serif;font-size:28px;margin-bottom:6px}
+#sgch .sgch-qend p{font-weight:800;color:var(--sgch-ink2);max-width:52ch;margin:0 auto 20px}
+#sgch .sgch-qend .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+#sgch .sgch-foot{margin-top:26px;padding:18px 6px 4px;text-align:center;font-weight:700;color:var(--sgch-ink2);
+  font-size:13px;border-top:3px dashed rgba(63,163,77,.3)}
+#sgch .sgch-vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sgch-confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990}
+.sgch-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(180%);z-index:9991;
+  background:#fff;border:4px solid #FFB703;border-radius:22px;padding:16px 22px;
+  box-shadow:0 18px 40px rgba(61,43,31,.3);font-family:'Nunito',sans-serif;font-weight:900;font-size:16px;
+  color:#3D2B1F;display:flex;align-items:center;gap:14px;max-width:min(92vw,560px);
+  transition:transform .5s cubic-bezier(.34,1.4,.64,1)}
+.sgch-toast.sgch-on{transform:translateX(-50%) translateY(0)}
+.sgch-toast .te{font-size:36px;flex:none}
+.sgch-toast button{border:0;background:#E3F5E6;border-radius:50%;width:36px;height:36px;flex:none;
+  font-weight:900;color:#2E7D32;cursor:pointer;font-family:inherit}
+
+/* ═══ крупный настольный экран ═══ */
+@media (min-width:1600px){
+  #sgch{font-size:17.5px}
+  #sgch .sgch-shell{padding-bottom:26px}
+  #sgch .sgch-qopts.n4{gap:18px}
+}
+@media (min-width:1600px) and (max-height:1150px){
+  #sgch .sgch-hero{padding:14px 24px}
+  #sgch .sgch-mascot{width:96px;height:96px}
+  #sgch .sgch-mascot span{font-size:54px}
+  #sgch .sgch-spot{padding:10px 16px;margin-bottom:12px}
+  #sgch .sgch-spot-ph{width:66px;height:66px}
+  #sgch .sgch-ticker{margin-top:16px}
+}
+
+/* ═══ планшет ═══ */
+@media (max-width:1240px){
+  #sgch .sgch-clayout{grid-template-columns:minmax(300px,420px) 1fr}
+  #sgch .sgch-rail{grid-column:1/-1;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center}
+  #sgch .sgch-rail .counter{min-width:108px}
+  #sgch .sgch-arrows{grid-template-columns:66px 66px}
+  #sgch .sgch-rbtn{flex:1 1 150px}
+  #sgch .sgch-starbox{min-width:170px}
+  #sgch .sgch-keys{width:100%}
+  #sgch .sgch-hero{grid-template-columns:auto 1fr}
+  #sgch .sgch-prog{grid-column:1/-1}
+  #sgch .sgch-qopts.n4{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ═══ СМАРТФОН: компактная шапка ≈40px (в 3 раза ниже прежней) ═══ */
+@media (max-width:760px){
+  #sgch{font-size:16px;border-radius:18px;--sgch-gridgap:12px}
+  #sgch .sgch-bg{border-radius:18px}
+  #sgch .sgch-shell{padding:0 10px calc(22px + env(safe-area-inset-bottom))}
+
+  #sgch .sgch-nav{flex-wrap:nowrap;align-items:center;gap:6px;padding:5px 8px;margin:0 0 10px;
+    border-bottom-width:3px;border-radius:0 0 12px 12px;backdrop-filter:none;
+    box-shadow:0 3px 10px rgba(61,43,31,.1)}
+  #sgch .sgch-logo{gap:0;flex:none}
+  #sgch .sgch-logo .k{width:26px;height:26px;font-size:15px;box-shadow:none;animation:none}
+  #sgch .sgch-logo .sgch-brandtxt{display:none}
+  #sgch .sgch-tabs{display:flex;flex:1 1 auto;min-width:0;margin-left:0;gap:3px;flex-wrap:nowrap;justify-content:center}
+  #sgch .sgch-tabs a{flex:0 1 auto;min-height:28px;padding:4px 7px;border-width:2px;border-radius:9px;
+    font-size:clamp(9.5px,2.7vw,11.5px);font-weight:900;gap:3px;line-height:1;white-space:nowrap}
+  #sgch .sgch-tabs a i{font-size:12px}
+  #sgch .sgch-tabs a:hover{transform:none}
+  #sgch .sgch-tabs a.sgch-on{border-bottom-color:var(--sgch-board);box-shadow:0 2px 6px rgba(46,125,50,.3)}
+  #sgch .sgch-stars{flex:none;padding:4px 8px;font-size:11.5px;border-width:2px;gap:3px;min-height:28px;box-shadow:none}
+  #sgch .sgch-total-inline{display:none}
+  #sgch .sgch-sound{flex:none;width:28px;height:28px;font-size:13px;border-width:2px;box-shadow:none}
+  #sgch .sgch-sound:hover{transform:none}
+  .sgch-toast{bottom:calc(16px + env(safe-area-inset-bottom));font-size:14.5px;padding:13px 16px;border-radius:18px}
+  .sgch-toast .te{font-size:28px}
+
+  #sgch .sgch-hero{grid-template-columns:1fr;text-align:center;padding:14px;gap:12px;border-radius:20px;margin-bottom:12px}
+  #sgch .sgch-mascot{margin:0 auto;width:84px;height:84px}
+  #sgch .sgch-mascot span{font-size:48px}
+  #sgch .sgch-htxt h1{font-size:clamp(22px,6vw,30px)}
+  #sgch .sgch-htxt p{font-size:14.5px}
+  #sgch .sgch-prog{min-width:0;padding:12px 14px}
+  #sgch .sgch-spot{flex-wrap:wrap;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:12px}
+  #sgch .sgch-spot-ph{width:58px;height:58px}
+  #sgch .sgch-spot-txt b{font-size:18px}
+  #sgch .sgch-spot-txt small{font-size:12.5px}
+  #sgch .sgch-spot .sgch-btn{flex:1 1 100%;padding:12px 18px;font-size:14.5px}
+  #sgch .sgch-tools{gap:9px;margin-bottom:12px}
+  #sgch .sgch-search{min-width:100%;padding:8px 14px}
+  #sgch .sgch-filters{width:100%}
+  #sgch .sgch-fchip{flex:1 1 auto;padding:8px 10px;font-size:12px;min-height:42px}
+  #sgch .sgch-seg.sgch-dens{flex:1}
+  #sgch .sgch-seg.sgch-dens button{flex:1;justify-content:center;padding:9px 6px;font-size:12.5px;min-height:42px}
+  #sgch .sgch-seg.sgch-dens button span{display:none}
+  #sgch .sgch-iconbtn{width:42px;height:42px;font-size:17px}
+  #sgch .sgch-grid{grid-template-columns:repeat(2,1fr)}
+  #sgch .sgch-achamp{border-radius:18px;padding:9px 9px 11px;border-width:3px}
+  #sgch .sgch-achamp .nm{font-size:14px}
+  #sgch .sgch-achamp .num{width:38px;height:38px;font-size:11.5px;top:-10px;left:-8px}
+  #sgch .sgch-achamp .star{font-size:26px;top:-12px;right:-8px}
+  #sgch .sgch-achamp .tag,#sgch .sgch-achamp .ribbon{font-size:9.5px;padding:2px 7px}
+  #sgch .sgch-achamp .go{display:none}
+  #sgch.sgch-d-sm .sgch-achamp .ct{display:block}
+
+  #sgch .sgch-ctop{gap:10px;margin-bottom:10px}
+  #sgch .sgch-ctop .hint{display:none}
+  #sgch .sgch-crumb{padding:7px 14px;font-size:13.5px;border-width:2px}
+  #sgch .sgch-clayout{display:flex;flex-direction:column;gap:12px}
+  #sgch .sgch-pcol{order:1}
+  #sgch .sgch-rail{order:2;position:sticky;top:calc(var(--sgch-sticky-top) + var(--sgch-nav-h) + 4px);z-index:20;
+    flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px;border-radius:16px;border-width:3px}
+  #sgch .sgch-icol{order:3;padding:18px 16px;border-radius:20px;border-width:3px}
+  #sgch .sgch-rail .counter{font-size:19px;min-width:54px}
+  #sgch .sgch-rail .counter small{display:none}
+  #sgch .sgch-arrows{grid-template-columns:48px 48px;gap:6px}
+  #sgch .sgch-navbtn{height:48px;font-size:20px;border-radius:14px}
+  #sgch .sgch-rbtn{flex:1 1 118px;padding:12px 10px;font-size:13.5px;border-radius:14px}
+  #sgch .sgch-rbtn.sgch-toalbum,#sgch .sgch-rbtn.sgch-toquiz,#sgch .sgch-keys{display:none}
+  #sgch .sgch-starbox{flex:none;padding:6px 10px;border-radius:14px}
+  #sgch .sgch-starbox .s{font-size:22px}
+  #sgch .sgch-starbox span[data-el="starTxt"]{display:none}
+  #sgch .sgch-polaroid{max-width:430px;margin:0 auto;padding:12px}
+  #sgch .sgch-phbox{max-height:42vh}
+  #sgch .sgch-nbadge{width:58px;height:58px;font-size:14px;top:-14px;left:-12px}
+  #sgch .sgch-tape{width:112px;height:26px;top:-12px}
+  #sgch .sgch-avatar .g{font-size:92px}
+  #sgch .sgch-avatar .ini{font-size:22px}
+  #sgch .sgch-polaroid figcaption{font-size:17px}
+  #sgch .sgch-erapill{margin-top:12px}
+  #sgch .sgch-erapill span{font-size:13px;padding:6px 14px;border-width:2px}
+  #sgch .sgch-meta span{font-size:13.5px;padding:8px 12px}
+  #sgch .sgch-power{padding:14px}
+  #sgch .sgch-power p{font-size:15.5px}
+  #sgch .sgch-facts li{font-size:14.5px;padding:11px 13px}
+
+  #sgch .sgch-qbody{padding:18px 14px}
+  #sgch .sgch-qtop{padding:12px 14px}
+  #sgch .sgch-qtop .t{font-size:16px}
+  #sgch .sgch-qopts,#sgch .sgch-qopts.n4{grid-template-columns:1fr;gap:10px}
+  #sgch .sgch-qopt{flex-direction:row;justify-content:flex-start;text-align:left;padding:12px 14px;font-size:16px}
+  #sgch .sgch-oph{width:62px;height:62px;border-width:3px}
+  #sgch .sgch-qsets{gap:10px}
+  #sgch .sgch-qset{flex:1 1 100%;padding:12px 14px}
+  #sgch .sgch-seg button{flex:1;justify-content:center}
+  #sgch .sgch-best{margin-left:0;font-size:13.5px;padding:7px 14px;border-width:2px}
+  #sgch .sgch-foot{font-size:12px;margin-top:18px}
+}
+@media (max-width:380px){
+  #sgch .sgch-tabs a:not(.sgch-on) span{display:none}
+  #sgch .sgch-tabs a{padding:4px 6px}
+  #sgch .sgch-grid{gap:10px}
+  #sgch .sgch-achamp .nm{font-size:12.5px}
+  #sgch .sgch-achamp .yr{font-size:11px}
+  #sgch .sgch-achamp .ct{font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  #sgch *,#sgch *::before,#sgch *::after,.sgch-toast{animation:none!important;transition:none!important}
+}
+</style>
+
+<div class="sgch-bg" data-el="bg" aria-hidden="true">
+  <div class="sgch-blobs"></div><div class="sgch-boardpat"></div><div class="sgch-grain"></div>
+</div>
+
+<div class="sgch-shell">
+  <div class="sgch-nav" data-el="nav">
+    <button class="sgch-logo" data-el="brand" type="button" aria-label="Шахматные короли — в альбом">
+      <span class="k">♞</span><span class="sgch-brandtxt">Шахматные короли</span>
+    </button>
+    <nav class="sgch-tabs" aria-label="Разделы">
+      <a data-nav="album" href="#sgch-album" aria-label="Альбом"><i>📔</i><span>Альбом</span></a>
+      <a data-nav="cards" href="#sgch-cards" aria-label="Карточки"><i>🃏</i><span>Карточки</span></a>
+      <a data-nav="quiz" href="#sgch-quiz" aria-label="Викторина"><i>🏆</i><span>Викторина</span></a>
     </nav>
-    <div class="stars-pill" title="Собранные звёзды">⭐ <span id="starCount">0</span>/18</div>
-    <button class="sound-btn" id="soundBtn" aria-pressed="true" title="Звук включён">🔊</button>
+    <div class="sgch-stars" title="Собранные звёзды">⭐ <span data-el="starCount">0</span><span class="sgch-total-inline">/<span data-total>19</span></span></div>
+    <button class="sgch-sound" data-el="sound" type="button" aria-pressed="true" aria-label="Звук" title="Звук включён">🔊</button>
   </div>
-</header>
 
-<main>
-
-  <!-- ================= СТРАНИЦА: АЛЬБОМ ================= -->
-  <section class="page" id="page-album">
-    <div class="album-hero">
-      <div class="mascot"><span>♞</span><span class="crown">👑</span></div>
-      <div class="hero-txt">
+  <!-- АЛЬБОМ (первый экран) -->
+  <section class="sgch-view" data-view="album" aria-label="Альбом чемпионов">
+    <div class="sgch-hero">
+      <div class="sgch-mascot"><span>♞</span><span class="sgch-crown">👑</span></div>
+      <div class="sgch-htxt">
         <h1>Альбом чемпионов <em>мира!</em></h1>
-        <p>18 чемпионов по шахматам за всю историю. Нажми на любую карточку — откроется большая фотография, суперсила и интересные факты!</p>
+        <p><b><span data-total>19</span> чемпионов</b> по шахматам за всю историю — от Стейница до Синдарова. Нажми на карточку: откроется большая фотография, суперсила и интересные факты!</p>
       </div>
-      <div class="progress-card">
-        <span class="pc-crown" id="pcCrown">👑</span>
-        <div class="pc-top"><span>Собрано звёзд</span><b><span id="pcNum">0</span>/18</b></div>
-        <div class="pbar"><i id="pcBar"></i></div>
-        <div class="pc-note" id="pcNote">Открой каждого чемпиона — получишь звезду!</div>
+      <div class="sgch-prog">
+        <span class="big-crown" data-el="pcCrown">👑</span>
+        <div class="top"><span>Собрано звёзд</span><b><span data-el="pcNum">0</span>/<span data-total>19</span></b></div>
+        <div class="sgch-pbar"><i data-el="pcBar"></i></div>
+        <div class="note" data-el="pcNote">Открой каждого чемпиона — получишь звезду!</div>
       </div>
     </div>
 
-    <div class="album-tools">
-      <div class="search" id="searchBox">
-        <span>🔍</span>
-        <input id="searchInput" type="text" placeholder="Найди чемпиона по имени…" autocomplete="off">
-        <button class="clr" id="searchClr" aria-label="Очистить поиск">✕</button>
+    <div class="sgch-spot" data-el="spot">
+      <div class="sgch-spot-ph" data-el="spotPh"></div>
+      <div class="sgch-spot-txt">
+        <span class="sgch-spot-badge">👑 НОВЫЙ ЧЕМПИОН МИРА · 2026</span>
+        <b>Жавохир Синдаров</b>
+        <small>🇺🇿 Узбекистан · первый чемпион мира из своей страны</small>
       </div>
-      <div class="filters" id="filters"></div>
-      <button class="reset-btn" id="resetStars" title="Сбросить все звёзды">↺</button>
+      <button class="sgch-btn sgch-gold" data-el="spotBtn" type="button">Открыть карточку →</button>
     </div>
 
-    <div class="album-grid" id="albumGrid"></div>
+    <div class="sgch-tools">
+      <div class="sgch-search" data-el="searchBox">
+        <span aria-hidden="true">🔍</span>
+        <input data-el="search" type="text" placeholder="Найди чемпиона по имени…" autocomplete="off" aria-label="Поиск чемпиона">
+        <button class="clr" data-el="searchClr" type="button" aria-label="Очистить поиск">✕</button>
+      </div>
+      <div class="sgch-filters" data-el="filters"></div>
+      <div class="sgch-seg sgch-dens" data-el="dens" role="group" aria-label="Размер карточек">
+        <button type="button" data-d="lg" title="Крупные карточки" aria-label="Крупные карточки"><i>🔍</i><span>Крупно</span></button>
+        <button type="button" data-d="md" title="Обычный размер" aria-label="Обычный размер"><i>▦</i><span>Обычно</span></button>
+        <button type="button" data-d="sm" title="Весь альбом на одном экране" aria-label="Компактно"><i>▩</i><span>Компактно</span></button>
+      </div>
+      <button class="sgch-iconbtn sgch-photo" data-el="retryPhotos" type="button" title="Обновить фотографии" aria-label="Обновить фотографии">📷</button>
+      <button class="sgch-iconbtn" data-el="resetStars" type="button" title="Сбросить все звёзды" aria-label="Сбросить все звёзды">↺</button>
+    </div>
 
-    <div class="ticker"><div class="track" id="track"></div></div>
+    <div class="sgch-grid" data-el="grid"></div>
+    <div class="sgch-ticker"><div class="sgch-track" data-el="track"></div></div>
   </section>
 
-  <!-- ================= СТРАНИЦА: КАРТОЧКИ ================= -->
-  <section class="page" id="page-cards">
-    <div class="cards-top">
-      <a class="crumb" href="#/album">← В альбом</a>
+  <!-- КАРТОЧКИ -->
+  <section class="sgch-view" data-view="cards" aria-label="Карточка чемпиона">
+    <div class="sgch-ctop">
+      <a class="sgch-crumb" data-nav="album" href="#sgch-album">← В альбом</a>
       <h1>Большая карточка чемпиона</h1>
       <span class="hint">Листай стрелками на клавиатуре ← →</span>
     </div>
-    <div class="cards-layout" id="cardsLayout">
-      <div class="photo-col" id="photoCol"></div>
-      <div class="info-col" id="infoCol"></div>
-      <aside class="rail" id="rail" aria-label="Управление карточками">
-        <div class="counter"><span id="cnt">1/18</span><small>ЧЕМПИОН</small></div>
-        <div class="arrows">
-          <button class="nav-btn" id="prev" aria-label="Предыдущий чемпион">◀</button>
-          <button class="nav-btn" id="next" aria-label="Следующий чемпион">▶</button>
+    <div class="sgch-clayout" data-el="clayout">
+      <div class="sgch-pcol" data-el="photoCol"></div>
+      <div class="sgch-icol" data-el="infoCol"></div>
+      <aside class="sgch-rail" aria-label="Управление карточками">
+        <div class="counter"><span data-el="cnt">1/19</span><small>ЧЕМПИОН</small></div>
+        <div class="sgch-arrows">
+          <button class="sgch-navbtn" data-el="prev" type="button" aria-label="Предыдущий чемпион">◀</button>
+          <button class="sgch-navbtn" data-el="next" type="button" aria-label="Следующий чемпион">▶</button>
         </div>
-        <button class="rail-btn rand" id="rand">🎲 Случайный</button>
-        <button class="rail-btn auto" id="auto">▶ Автопоказ</button>
-        <div class="starbox" id="starBox"><span class="s">⭐</span><span id="starTxt">Открой чемпиона — получи звезду!</span></div>
-        <a class="rail-btn album" href="#/album">📔 Альбом</a>
-        <a class="rail-btn quiz" href="#/quiz">🏆 Викторина</a>
-        <div class="keys"><kbd>←</kbd> <kbd>→</kbd> листать<br><kbd>1–9</kbd> быстрый выбор</div>
+        <button class="sgch-rbtn sgch-rand" data-el="rand" type="button">🎲 Случайный</button>
+        <button class="sgch-rbtn sgch-auto" data-el="auto" type="button">▶ Автопоказ</button>
+        <div class="sgch-starbox" data-el="starBox" title="Звезда за просмотр"><span class="s">⭐</span><span data-el="starTxt">Открой чемпиона — получи звезду!</span></div>
+        <a class="sgch-rbtn sgch-toalbum" data-nav="album" href="#sgch-album">📔 Альбом</a>
+        <a class="sgch-rbtn sgch-toquiz" data-nav="quiz" href="#sgch-quiz">🏆 Викторина</a>
+        <div class="sgch-keys"><kbd>←</kbd> <kbd>→</kbd> листать<br><kbd>1–9</kbd> быстрый выбор</div>
       </aside>
     </div>
   </section>
 
-  <!-- ================= СТРАНИЦА: ВИКТОРИНА ================= -->
-  <section class="page" id="page-quiz">
-    <div class="quiz-wrap">
-      <div class="quiz-head">
-        <a class="crumb" href="#/album">← В альбом</a>
+  <!-- ВИКТОРИНА -->
+  <section class="sgch-view" data-view="quiz" aria-label="Викторина">
+    <div class="sgch-qwrap">
+      <div class="sgch-qhead">
+        <a class="sgch-crumb" data-nav="album" href="#sgch-album">← В альбом</a>
         <h1>🏆 Викторина знатоков</h1>
-        <span class="best-pill" id="bestPill">Рекорд: —</span>
+        <span class="sgch-best" data-el="bestPill">Рекорд: —</span>
       </div>
-      <div class="quiz">
-        <div class="quiz-top">
-          <span class="qt-title">Проверь себя!</span>
-          <span class="qscore" id="qScore">Правильно: 0</span>
-          <button class="qrestart" id="qRestart">↺ Заново</button>
+      <div class="sgch-quiz">
+        <div class="sgch-qtop">
+          <span class="t">Проверь себя!</span>
+          <span class="sc" data-el="qScore">Правильно: 0</span>
+          <button class="rs" data-el="qRestart" type="button">↺ Заново</button>
         </div>
-        <div class="quiz-body" id="quizBox"></div>
+        <div class="sgch-qbody" data-el="quizBox"></div>
       </div>
     </div>
   </section>
 
-</main>
+  <div class="sgch-foot">
+    Сделано для юных шахматистов 1–4 классов · <span data-total>19</span> чемпионов мира, включая чемпиона 2026 года Жавохира Синдарова.<br>
+    Фотографии — из Википедии, кэшируются в браузере. Не все фото появились? Нажми 📷 рядом с ↺. ♟
+  </div>
+</div>
 
-<footer>
-  Сделано для юных шахматистов 1–4 классов · Фотографии чемпионов загружаются из Википедии.<br>
-  Если интернета нет, вместо фото появятся шахматные аватары — всё продолжает работать! ♟
-</footer>
-
-<div class="toast" id="toast"><span class="t-emoji">🏆</span><span id="toastTxt"></span><button id="toastClose" aria-label="Закрыть">✕</button></div>
-<div class="vh" aria-live="polite" id="aria"></div>
+<canvas class="sgch-confetti" data-el="confetti" aria-hidden="true"></canvas>
+<div class="sgch-toast" data-el="toast" role="status"><span class="te">🏆</span><span data-el="toastTxt"></span><button data-el="toastClose" type="button" aria-label="Закрыть">✕</button></div>
+<div class="sgch-vh" aria-live="polite" data-el="aria"></div>
 
 <script>
-/* ================= ДАННЫЕ ================= */
-const ERAS=[
-  {label:"Первые чемпионы",c:"#F4A300",s:"#FFF1CC",icon:"🏰"},
-  {label:"Советские звёзды",c:"#3FA34D",s:"#E3F5E6",icon:"⭐"},
-  {label:"Битва гигантов",c:"#FF6B6B",s:"#FFE7E7",icon:"⚔️"},
-  {label:"Наши дни",c:"#9B5DE5",s:"#F1E8FC",icon:"🚀"}
-];
-const CH=[
-{n:1,name:"Вильгельм Стейниц",short:"Стейниц",wiki:"Стейниц, Вильгельм",nick:"Первый король шахмат",flag:"🇦🇹",country:"Австрия",reign:"1886–1894",age:"почти 50 лет",era:0,glyph:"♚",
- power:"Придумал правила умной игры: сначала укрепляй фигуры, а потом атакуй!",
- facts:[["🥇","Самый первый чемпион мира в истории — самый главный из всех!"],["👴","Стал чемпионом, когда ему было почти 50 лет. Никогда не поздно!"],["👑","Учил: король — не трусишка, он тоже умеет сражаться."]]},
-{n:2,name:"Эмануил Ласкер",short:"Ласкер",wiki:"Ласкер, Эмануил",nick:"Чемпион-математик",flag:"🇩🇪",country:"Германия",reign:"1894–1921",age:"25 лет",era:0,glyph:"♟",
- power:"Угадывал, какие ходы не любит соперник, — и делал именно их!",
- facts:[["⏳","Был чемпионом 27 лет — дольше всех на свете!"],["🧮","Был математиком и дружил с самим Эйнштейном."],["💪","Один матч выиграл, не проиграв ни одной партии."]]},
-{n:3,name:"Хосе Рауль Капабланка",short:"Капабланка",wiki:"Капабланка, Хосе Рауль",nick:"Шахматная машина",flag:"🇨🇺",country:"Куба",reign:"1921–1927",age:"32 года",era:0,glyph:"♜",
- power:"Играл так точно и без ошибок, что его прозвали «шахматная машина»!",
- facts:[["👀","Научился играть в 4 года — просто смотрел, как играет папа."],["🛡️","Целых 8 лет почти никто не мог его победить."],["📚","Написал понятную книжку, по которой учатся шахматисты до сих пор."]]},
-{n:4,name:"Александр Алехин",short:"Алехин",wiki:"Алехин, Александр Александрович",nick:"Художник атаки",flag:"🇫🇷",country:"Россия → Франция",reign:"1927–1935 и 1937–1946",age:"35 лет",era:0,glyph:"♛",
- power:"Придумывал атаки как фокусник: соперник не успевал понять, что случилось!",
- facts:[["📖","Готовился к главному матчу как к экзамену — изучил все партии соперника."],["🐴","В его честь назван смелый первый ход конём."],["🙈","Умел играть вслепую — без доски, всё держал в голове!"]]},
-{n:5,name:"Макс Эйве",short:"Эйве",wiki:"Эйве, Макс",nick:"Учитель математики",flag:"🇳🇱",country:"Нидерланды",reign:"1935–1937",age:"34 года",era:0,glyph:"♞",
- power:"Считал ходы как настоящий математик — и победил самого Алехина!",
- facts:[["🧮","Работал школьным учителем математики."],["⚖️","Потом стал главным судьёй всех шахматистов мира — президентом ФИДЕ."],["🤝","Был очень честным и вежливым игроком."]]},
-{n:6,name:"Михаил Ботвинник",short:"Ботвинник",wiki:"Ботвинник, Михаил Моисеевич",nick:"Патриарх шахмат",flag:"🚩",country:"СССР",reign:"1948–1963 (с перерывами)",age:"36 лет",era:1,glyph:"♜",
- power:"Готовился к партиям как учёный и вырастил целую плеяду чемпионов!",
- facts:[["🎓","Его учениками были Карпов, Каспаров и Крамник — три чемпиона!"],["💻","Писал шахматные программы для компьютера одним из первых."],["👑","Дважды терял корону и дважды возвращал её себе."]]},
-{n:7,name:"Василий Смыслов",short:"Смыслов",wiki:"Смыслов, Василий Васильевич",nick:"Поющий чемпион",flag:"🚩",country:"СССР",reign:"1957–1958",age:"36 лет",era:1,glyph:"♝",
- power:"Играл красиво и плавно, как песню, — и лучше всех доигрывал партии до победы!",
- facts:[["🎤","Так здорово пел, что чуть не стал оперным певцом в Большом театре!"],["💪","В 62 года снова дошёл до главного матча за корону."],["🏁","Его конь и пешки в конце партии творили чудеса."]]},
-{n:8,name:"Михаил Таль",short:"Таль",wiki:"Таль, Михаил Нехемьевич",nick:"Волшебник из Риги",flag:"🚩",country:"СССР · Латвия",reign:"1960–1961",age:"23 года",era:1,glyph:"♛",
- power:"Не боялся отдавать фигуры — его атаки сверкали как фейерверк!",
- facts:[["🪄","Его называли волшебником: жертвовал ферзя и выигрывал!"],["⚡","Стал чемпионом в 23 года — совсем молодым."],["😎","Один соперник надел против него тёмные очки — боялся его «гипноза»!"]]},
-{n:9,name:"Тигран Петросян",short:"Петросян",wiki:"Петросян, Тигран Вартанович",nick:"Железный Тигран",flag:"🚩",country:"СССР · Армения",reign:"1963–1969",age:"33 года",era:1,glyph:"♚",
- power:"Строил неприступную крепость — пробить его защиту было почти невозможно!",
- facts:[["🛡️","Прозвище «Железный Тигран» говорит само за себя."],["🔮","Замечал опасность раньше, чем она появлялась на доске."],["♜","Хитрил: отдавал ладью за коня — и выигрывал!"]]},
-{n:10,name:"Борис Спасский",short:"Спасский",wiki:"Спасский, Борис Васильевич",nick:"Мастер на все руки",flag:"🚩",country:"СССР → Франция",reign:"1969–1972",age:"32 года",era:1,glyph:"♞",
- power:"Умел всё: и атаковать, и защищаться, и придумывать хитрости!",
- facts:[["🌍","Играл в «Матче века» против Фишера — его смотрел весь мир."],["🤝","Был очень добрым и вежливым даже с соперниками."],["🗼","Потом жил во Франции, рядом с Эйфелевой башней."]]},
-{n:11,name:"Бобби Фишер",short:"Фишер",wiki:"Фишер, Роберт Джеймс",nick:"Американский гений",flag:"🇺🇸",country:"США",reign:"1972–1975",age:"29 лет",era:2,glyph:"♛",
- power:"Побеждал всех подряд — двух сильнейших игроков разгромил со счётом 6:0!",
- facts:[["🚀","Выиграл у двух претендентов по 6:0 — как будто играл с новичками."],["⏰","Придумал шахматные часы с добавлением времени — ими пользуются до сих пор."],["🕵️","Стал чемпионом и надолго исчез из шахмат, как секретный агент."]]},
-{n:12,name:"Анатолий Карпов",short:"Карпов",wiki:"Карпов, Анатолий Евгеньевич",nick:"Хитрый удав",flag:"🇷🇺",country:"СССР / Россия",reign:"1975–1985",age:"23 года",era:2,glyph:"♟",
- power:"Медленно-медленно сжимал позицию, как удав, — сопернику становилось нечем дышать!",
- facts:[["🎁","Получил корону без матча — соперник отказался играть."],["🏆","Выиграл больше 100 турниров — целую гору кубков!"],["⚔️","Сыграл с Каспаровым 5 огромных матчей подряд."]]},
-{n:13,name:"Гарри Каспаров",short:"Каспаров",wiki:"Каспаров, Гарри Кимович",nick:"Шахматный ураган",flag:"🇷🇺",country:"СССР / Россия",reign:"1985–2000",age:"22 года",era:2,glyph:"♛",
- power:"Считал варианты быстрее всех и атаковал как настоящий ураган!",
- facts:[["⚡","Самый молодой чемпион своего времени — всего 22 года!"],["🤖","Сыграл знаменитый матч против компьютера Deep Blue."],["👑","Был чемпионом 15 лет — целую эпоху."]]},
-{n:14,name:"Владимир Крамник",short:"Крамник",wiki:"Крамник, Владимир Борисович",nick:"Берлинская стена",flag:"🇷🇺",country:"Россия",reign:"2000–2007",age:"25 лет",era:2,glyph:"♜",
- power:"Построил «берлинскую стену» — защиту, которую не смог пробить сам Каспаров!",
- facts:[["🧱","Первым победил Каспарова в матче за корону."],["🛡️","В том матче не проиграл ни одной партии."],["🤝","Вернул шахматам одного-единственного чемпиона мира."]]},
-{n:15,name:"Вишванатан Ананд",short:"Ананд",wiki:"Ананд, Вишванатан",nick:"Молния из Индии",flag:"🇮🇳",country:"Индия",reign:"2007–2013",age:"37 лет",era:3,glyph:"♝",
- power:"Думал молниеносно — его так и прозвали: Молния!",
- facts:[["🇮🇳","Первый чемпион мира из Индии — страна им гордится!"],["⚡","В быстрых шахматах был почти непобедим."],["🏁","Один титул защитил, выиграв самую последнюю партию."]]},
-{n:16,name:"Магнус Карлсен",short:"Карлсен",wiki:"Карлсен, Магнус",nick:"Моцарт шахмат",flag:"🇳🇴",country:"Норвегия",reign:"2013–2023",age:"22 года",era:3,glyph:"♞",
- power:"Выжимал победу даже из равной позиции — как сок из апельсина!",
- facts:[["📈","Набрал самый высокий рейтинг в истории: 2882!"],["🏆","Был чемпионом сразу в трёх видах шахмат: обычных, быстрых и молниеносных."],["🎯","Сам отказался от короны — захотел новых задач."]]},
-{n:17,name:"Дин Лижэнь",short:"Дин Лижэнь",wiki:"Дин Лижэнь",nick:"Несгибаемый дракон",flag:"🇨🇳",country:"Китай",reign:"2023–2024",age:"30 лет",era:3,glyph:"♜",
- power:"Не сдавался, даже когда проигрывал, — и вырвал победу в самом конце!",
- facts:[["🐉","Первый чемпион мира из Китая."],["💯","Сыграл 100 партий подряд без единого поражения!"],["⚡","Выиграл титул в решающих быстрых партиях."]]},
-{n:18,name:"Гукеш Доммараджу",short:"Гукеш",wiki:"Гукеш Доммараджу",nick:"Юный волшебник",flag:"🇮🇳",country:"Индия",reign:"с 2024 года",age:"18 лет",era:3,glyph:"♞",
- power:"Спокойствие как у взрослого, талант как у волшебника!",
- facts:[["🎂","Самый молодой чемпион среди всех — ему было всего 18!"],["🏁","Выиграл титул в самой последней партии матча."],["👑","Сейчас он — действующий чемпион мира. Может, следующий — ты?"]]}
-];
-const QUIZ=[
- {q:"Кто был самым первым чемпионом мира?",a:0,o:[0,10,15,7]},
- {q:"Кто был чемпионом дольше всех — целых 27 лет?",a:1,o:[1,7,17,12]},
- {q:"Кого прозвали «шахматной машиной»?",a:2,o:[2,12,6,15]},
- {q:"Кто стал чемпионом в 18 лет — самым молодым?",a:17,o:[17,15,7,12]},
- {q:"Кто придумал шахматные часы с добавлением времени?",a:10,o:[10,4,11,5]},
- {q:"Кого называли «волшебником из Риги»?",a:7,o:[7,8,14,3]},
- {q:"Кто построил «берлинскую стену» против Каспарова?",a:13,o:[13,5,9,11]},
- {q:"Кто играл против компьютера Deep Blue?",a:12,o:[12,1,16,10]},
- {q:"Кто отлично пел и чуть не стал оперным певцом?",a:6,o:[6,10,11,2]},
- {q:"У кого самый высокий рейтинг в истории — 2882?",a:15,o:[15,17,3,12]},
- {q:"Кто стал первым чемпионом мира из Китая?",a:16,o:[16,14,17,15]},
- {q:"Кто был учителем математики, а потом чемпионом?",a:4,o:[4,0,9,1]}
-];
+(function(){
+  "use strict";
+  var root=document.getElementById('sgch');
+  if(!root||root.dataset.sgchInit)return; root.dataset.sgchInit='1';
+  var $=function(n){return root.querySelector('[data-el="'+n+'"]');};
+  var $$=function(s){return Array.prototype.slice.call(root.querySelectorAll(s));};
+  var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ================= СОСТОЯНИЕ ================= */
-const $=id=>document.getElementById(id);
-let cur=-1,pend=null,photos={},page='album';
-let autoOn=false,autoTimer=null;
-let viewed=new Set();try{viewed=new Set(JSON.parse(localStorage.getItem('kk_viewed')||'[]'));}catch(e){}
-let celebrated=localStorage.getItem('kk_celebrated')==='1';
-let soundOn=localStorage.getItem('kk_sound')!=='0';
-let lastChamp=+(localStorage.getItem('kk_last')||0);
-let filterEra=-1,searchQ='';
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CFG={
+    view:(root.dataset.view||'').trim(),
+    urls:{album:(root.dataset.urlAlbum||'').trim(),cards:(root.dataset.urlCards||'').trim(),quiz:(root.dataset.urlQuiz||'').trim()},
+    photos:root.dataset.photos!=='off',
+    sound:root.dataset.sound!=='off'
+  };
+  var MULTI=!!(CFG.urls.album||CFG.urls.cards||CFG.urls.quiz);
+  if(root.dataset.maxWidth)root.style.setProperty('--sgch-max',parseInt(root.dataset.maxWidth,10)+'px');
+  if(root.dataset.accent)root.style.setProperty('--sgch-board2',root.dataset.accent);
 
-/* ================= ЗВУК ================= */
-let actx=null;
-function ensureAudio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();}
-document.addEventListener('pointerdown',ensureAudio);
-function tone(f,dur,type='sine',g=.12,delay=0){
-  if(!soundOn||!actx)return;
-  const t=actx.currentTime+delay,o=actx.createOscillator(),ga=actx.createGain();
-  o.type=type;o.frequency.value=f;ga.gain.setValueAtTime(.0001,t);
-  ga.gain.exponentialRampToValueAtTime(g,t+.015);ga.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(ga);ga.connect(actx.destination);o.start(t);o.stop(t+dur+.05);
-}
-const sPop=()=>{tone(620,.09,'sine',.1);tone(880,.1,'sine',.08,.05);};
-const sStar=()=>{[784,1046].forEach((f,i)=>tone(f,.14,'triangle',.11,i*.08));};
-const sTada=()=>{[523,659,784].forEach((f,i)=>tone(f,.16,'triangle',.12,i*.09));};
-const sBoop=()=>tone(190,.2,'triangle',.12);
-const sFanfare=()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.13));};
-const soundBtn=$('soundBtn');
-function paintSound(){soundBtn.textContent=soundOn?'🔊':'🔇';soundBtn.classList.toggle('off',!soundOn);
-  soundBtn.setAttribute('aria-pressed',soundOn);soundBtn.title=soundOn?'Звук включён':'Звук выключен';}
-soundBtn.onclick=()=>{soundOn=!soundOn;localStorage.setItem('kk_sound',soundOn?'1':'0');paintSound();if(soundOn){ensureAudio();sPop();}};
-paintSound();
-
-/* ================= КОНФЕТТИ ================= */
-const cv=$('confetti'),cx=cv.getContext('2d');let parts=[],confLoop=false;
-const COLORS=['#FFB703','#FB8500','#FF6B6B','#3FA34D','#4CC9F0','#9B5DE5','#F4A300'];
-function sizeCv(){const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);}
-sizeCv();addEventListener('resize',sizeCv);
-function burst(x,y,n=70){
-  if(reduced)return;
-  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4+Math.random()*8;
-    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,g:.22,r:3+Math.random()*5,
-      c:COLORS[(Math.random()*COLORS.length)|0],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:70+Math.random()*40});}
-  if(!confLoop){confLoop=true;requestAnimationFrame(confStep);}
-}
-function confStep(){
-  cx.clearRect(0,0,innerWidth,innerHeight);
-  parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
-  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.99;p.rot+=p.vr;p.life--;
-    cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life/30);
-    cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();}
-  if(parts.length)requestAnimationFrame(confStep);else{confLoop=false;cx.clearRect(0,0,innerWidth,innerHeight);}
-}
-
-/* ================= ФОТО ================= */
-function avatarHTML(c,big){return `<div class="avatar"><span class="g">${c.glyph}</span><span class="ini">${c.short}</span>${big?'<span class="hint">фото загружается…</span>':''}</div>`;}
-function miniAvatar(c){return `<div class="mav"><span class="g">${c.glyph}</span><span class="t">фото загружается…</span></div>`;}
-function bindErr(box,i,big){const img=box.querySelector('img');if(img)img.addEventListener('error',()=>{box.innerHTML=big?avatarHTML(CH[i],true):miniAvatar(CH[i]);},{once:true});}
-async function loadPhotos(){
-  try{
-    const titles=CH.map(c=>c.wiki).join('|');
-    const url=`https://ru.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles=${encodeURIComponent(titles)}`;
-    const r=await fetch(url);const j=await r.json();
-    const map={};(j.query.normalized||[]).forEach(x=>map[x.from]=x.to);(j.query.redirects||[]).forEach(x=>map[x.from]=x.to);
-    const byTitle={};(j.query.pages||[]).forEach(p=>{if(p.thumbnail)byTitle[p.title]=p.thumbnail.source;});
-    CH.forEach((c,i)=>{let t=c.wiki;while(map[t])t=map[t];if(byTitle[t])photos[i]=byTitle[t];});
-    Object.values(photos).forEach(src=>{const im=new Image();im.src=src;});
-    renderAlbum();refreshCardPhoto();repaintQuizPhotos();
-  }catch(e){/* офлайн — аватары */}
-}
-function refreshCardPhoto(){
-  const box=document.querySelector('#photoCol .ph-box');
-  if(box&&cur>=0){box.innerHTML=photos[cur]?`<img src="${photos[cur]}" alt="Фотография: ${CH[cur].name}">`:avatarHTML(CH[cur],true);
-    box.classList.toggle('shimmer',!photos[cur]);bindErr(box,cur,true);}
-}
-
-/* ================= АЛЬБОМ ================= */
-const albumGrid=$('albumGrid');
-function renderFilters(){
-  const f=$('filters');
-  const all=[{label:"Все",c:"#219EBC",v:-1},...ERAS.map((e,i)=>({label:e.label,c:e.c,v:i}))];
-  f.innerHTML=all.map(x=>`<button class="fchip ${filterEra===x.v?'active':''}" style="--fc:${x.c}" data-v="${x.v}">${x.label}</button>`).join('');
-  f.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{filterEra=+b.dataset.v;renderFilters();renderAlbum();sPop();});
-}
-function renderAlbum(){
-  const q=searchQ.trim().toLowerCase();
-  const list=CH.map((c,i)=>({c,i})).filter(({c})=>
-    (filterEra<0||c.era===filterEra)&&(!q||c.name.toLowerCase().includes(q)||c.short.toLowerCase().includes(q)||c.nick.toLowerCase().includes(q)));
-  if(!list.length){albumGrid.innerHTML=`<div class="empty"><span class="big">🔎</span>Никого не нашли. Попробуй другое имя!</div>`;return;}
-  albumGrid.innerHTML=list.map(({c,i},k)=>{
-    const e=ERAS[c.era];
-    const ph=photos[i]?`<img src="${photos[i]}" alt="Фото: ${c.name}" loading="lazy">`:miniAvatar(c);
-    return `<button class="achamp ${viewed.has(i)?'viewed':''}" data-i="${i}" style="--mc:${e.c};--mcs:${e.s};transition-delay:${Math.min(k*45,500)}ms" aria-label="Открыть: ${c.name}">
-      <span class="num">№${c.n}</span><span class="star">⭐</span>
-      <div class="aph">${ph}</div>
-      <div class="nm">${c.short}</div><div class="yr">${c.reign}</div><div class="ct">${c.flag} ${c.country}</div>
-      <span class="go">Открыть →</span></button>`;
-  }).join('');
-  albumGrid.querySelectorAll('.achamp').forEach(b=>{
-    const i=+b.dataset.i;bindErr(b.querySelector('.aph'),i,false);
-    b.onclick=()=>go('cards/'+i);
-  });
-  requestAnimationFrame(()=>requestAnimationFrame(()=>albumGrid.querySelectorAll('.achamp').forEach(b=>b.classList.add('in'))));
-}
-const searchInput=$('searchInput'),searchBox=$('searchBox');
-searchInput.addEventListener('input',()=>{searchQ=searchInput.value;searchBox.classList.toggle('has',!!searchQ);renderAlbum();});
-$('searchClr').onclick=()=>{searchInput.value='';searchQ='';searchBox.classList.remove('has');renderAlbum();searchInput.focus();};
-$('resetStars').onclick=()=>{
-  viewed=new Set();celebrated=false;localStorage.removeItem('kk_viewed');localStorage.removeItem('kk_celebrated');
-  updateStars();renderAlbum();paintStarBox();showToast('↺','Звёзды сброшены — собирай коллекцию заново!');sPop();
-};
-(()=>{const seq=CH.map(c=>`<span>${c.flag} ${c.short} <b>· ${c.reign.split('–')[0]}</b></span>`).join('');
-$('track').innerHTML=`<div class="seq">${seq}</div><div class="seq" aria-hidden="true">${seq}</div>`;})();
-
-/* ================= КАРТОЧКИ ================= */
-const photoCol=$('photoCol'),infoCol=$('infoCol');
-function fillCard(i){
-  const c=CH[i],e=ERAS[c.era];
-  const lay=$('cardsLayout');lay.style.setProperty('--era',e.c);lay.style.setProperty('--eras',e.s);
-  photoCol.innerHTML=`
-    <figure class="polaroid">
-      <span class="tape"></span><span class="num-badge">№${c.n}</span>
-      <div class="ph-box ${photos[i]?'':'shimmer'}">${photos[i]?`<img src="${photos[i]}" alt="Фотография: ${c.name}">`:avatarHTML(c,true)}</div>
-      <figcaption>${c.short}<small>${c.reign}</small></figcaption>
-    </figure>
-    <div class="era-pill"><span>${e.icon} ${e.label}</span></div>`;
-  bindErr(photoCol.querySelector('.ph-box'),i,true);
-  infoCol.innerHTML=`
-    <h2 class="c-name pop">${c.name}</h2>
-    <div class="pop"><span class="c-nick">✨ ${c.nick}</span></div>
-    <div class="meta pop">
-      <span>${c.flag} <b>${c.country}</b></span>
-      <span>👑 Чемпион: <b>${c.reign}</b></span>
-      <span>🎂 Стал чемпионом в <b>${c.age}</b></span>
-    </div>
-    <div class="power pop"><span class="bolt">⚡</span><div><h3>СУПЕРСИЛА</h3><p>${c.power}</p></div></div>
-    <ul class="facts pop">${c.facts.map(f=>`<li><span class="em">${f[0]}</span><span>${f[1]}</span></li>`).join('')}</ul>`;
-  const pops=infoCol.querySelectorAll('.pop');
-  pops.forEach((el,k)=>{el.classList.remove('in');el.style.transitionDelay=(k*70)+'ms';});
-  void infoCol.offsetWidth;pops.forEach(el=>el.classList.add('in'));
-  $('cnt').textContent=`${c.n}/18`;
-  paintStarBox();
-}
-function paintStarBox(){
-  const got=viewed.has(cur);
-  $('starBox').classList.toggle('got',got);
-  $('starTxt').textContent=got?'Звезда собрана! ⭐':'Открой чемпиона — получи звезду!';
-}
-function markViewed(i){
-  if(viewed.has(i))return;
-  viewed.add(i);localStorage.setItem('kk_viewed',JSON.stringify([...viewed]));
-  updateStars();paintStarBox();
-  const sb=$('starBox').getBoundingClientRect();burst(sb.left+sb.width/2,sb.top+sb.height/2,40);sStar();
-  if(viewed.size===CH.length&&!celebrated){
-    celebrated=true;localStorage.setItem('kk_celebrated','1');
-    setTimeout(()=>{sFanfare();burst(innerWidth*.3,innerHeight*.3,90);burst(innerWidth*.7,innerHeight*.25,90);
-      showToast('🏆','Ура! Ты открыл всех 18 чемпионов! Ты настоящий знаток шахмат!');},450);
+  if(!document.querySelector('link[href*="Comfortaa"],link[data-sgch-fonts]')){
+    var fl=document.createElement('link');
+    fl.rel='stylesheet';fl.setAttribute('data-sgch-fonts','1');
+    fl.href='https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;700;800;900&display=swap';
+    document.head.appendChild(fl);
   }
-}
-function updateStars(){
-  $('starCount').textContent=viewed.size;$('pcNum').textContent=viewed.size;
-  $('pcBar').style.width=(viewed.size/CH.length*100)+'%';
-  $('pcCrown').classList.toggle('on',viewed.size===CH.length);
-  $('pcNote').textContent=viewed.size===CH.length?'Коллекция собрана! Ты чемпион! 🎉':`Осталось открыть ${CH.length-viewed.size} — и корона твоя!`;
-  document.querySelectorAll('.achamp').forEach(b=>b.classList.toggle('viewed',viewed.has(+b.dataset.i)));
-}
-function selectChampion(i,silent){
-  i=(i+CH.length)%CH.length;
-  if(i===cur){paintStarBox();return;}
-  cur=i;lastChamp=i;localStorage.setItem('kk_last',i);
-  $('aria').textContent=`Чемпион номер ${CH[i].n}: ${CH[i].name}`;
-  const lay=$('cardsLayout');lay.style.opacity=0;lay.style.transform='translateY(12px)';
-  clearTimeout(pend);
-  pend=setTimeout(()=>{fillCard(i);lay.style.transition='opacity .3s,transform .3s';lay.style.opacity=1;lay.style.transform='none';markViewed(i);},reduced?0:170);
-  if(!silent)sPop();
-  if(autoOn)restartAuto();
-}
-function goChamp(i,replace){
-  i=(i+CH.length)%CH.length;
-  if(replace){history.replaceState(null,'','#/cards/'+i);selectChampion(i);}
-  else go('cards/'+i);
-}
-$('prev').onclick=()=>goChamp(cur-1);
-$('next').onclick=()=>goChamp(cur+1);
-$('rand').onclick=()=>{let r;do{r=(Math.random()*CH.length)|0;}while(r===cur&&CH.length>1);goChamp(r);};
-const autoBtn=$('auto');
-function restartAuto(){clearInterval(autoTimer);autoTimer=setInterval(()=>goChamp(cur+1,true),5000);}
-function setAuto(on){
-  autoOn=on;autoBtn.classList.toggle('on',on);autoBtn.textContent=on?'⏸ Стоп':'▶ Автопоказ';
-  clearInterval(autoTimer);if(on)restartAuto();
-}
-autoBtn.onclick=()=>{setAuto(!autoOn);sPop();};
 
-/* ================= ВИКТОРИНА ================= */
-const quizBox=$('quizBox'),qScore=$('qScore');
-let qState='idle',qSet=[],qIdx=0,qRight=0,qAnswered=false,qTimer=null,qOpts=3,qCount=6;
-let best=null;try{best=JSON.parse(localStorage.getItem('kk_best')||'null');}catch(e){}
-function paintBest(){$('bestPill').textContent=best?`Рекорд: ${best.r}/${best.t}`:'Рекорд: —';}
-paintBest();
-function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
-function optPhoto(i){return photos[i]?`<img src="${photos[i]}" alt="">`:`<span class="oav">${CH[i].glyph}</span>`;}
-function quizStartScreen(){
-  qState='idle';clearTimeout(qTimer);qScore.textContent='Правильно: 0';
-  quizBox.innerHTML=`<div class="q-start"><span class="big">🧠</span>
-    <p>Ответь на вопросы о чемпионах мира. За правильный ответ — конфетти и звезда! Ошибся — не беда, узнаешь новое.</p>
-    <div class="q-settings">
-      <div class="q-set"><label>СКОЛЬКО ВОПРОСОВ</label><div class="seg-ctl" id="setCount">
-        <button data-v="6" class="${qCount===6?'active':''}">6</button>
-        <button data-v="10" class="${qCount===10?'active':''}">10</button></div></div>
-      <div class="q-set"><label>СКОЛЬКО ОТВЕТОВ (СЛОЖНОСТЬ)</label><div class="seg-ctl" id="setOpts">
-        <button data-v="3" class="${qOpts===3?'active':''}">3 · легко</button>
-        <button data-v="4" class="${qOpts===4?'active':''}">4 · сложно</button></div></div>
-    </div>
-    <button class="big-btn purple" id="qGo">🚀 Играть!</button></div>`;
-  $('setCount').querySelectorAll('button').forEach(b=>b.onclick=()=>{qCount=+b.dataset.v;quizStartScreen();sPop();});
-  $('setOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{qOpts=+b.dataset.v;quizStartScreen();sPop();});
-  $('qGo').onclick=startRound;
-}
-function startRound(){
-  qState='play';qIdx=0;qRight=0;qAnswered=false;
-  qSet=shuffle(QUIZ).slice(0,qCount).map(q=>{
-    let opts=q.o.slice();
-    if(qOpts===3){const wrong=shuffle(opts.filter(x=>x!==q.a)).slice(0,2);opts=[q.a,...wrong];}
-    return {...q,o:shuffle(opts)};
-  });
-  renderQ();sPop();
-}
-function renderQ(){
-  qAnswered=false;const q=qSet[qIdx];
-  qScore.textContent=`Правильно: ${qRight}`;
-  quizBox.innerHTML=`
-    <div class="q-dots">${qSet.map((_,k)=>`<i class="${k<qIdx?'done':k===qIdx?'now':''}"></i>`).join('')}</div>
-    <p class="q-text">Вопрос ${qIdx+1} из ${qSet.length}: ${q.q}</p>
-    <div class="q-opts ${qOpts===4?'n4':''}">${q.o.map(i=>`<button class="q-opt" data-i="${i}"><span class="oph">${optPhoto(i)}</span>${CH[i].short}</button>`).join('')}</div>
-    <div class="q-feed" id="qFeed"></div>`;
-  quizBox.querySelectorAll('.q-opt').forEach(btn=>{
-    const i=+btn.dataset.i;const oph=btn.querySelector('.oph');
-    if(photos[i])bindErr(oph,i,false);
-    btn.onclick=()=>answer(btn,q);
-  });
-}
-function answer(btn,q){
-  if(qAnswered)return;qAnswered=true;
-  const chosen=+btn.dataset.i,correct=chosen===q.a;
-  quizBox.querySelectorAll('.q-opt').forEach(b=>{b.disabled=true;if(+b.dataset.i===q.a)b.classList.add('correct');});
-  const feed=$('qFeed');
-  if(correct){qRight++;sTada();const r=btn.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,60);
-    feed.textContent='🎉 Правильно! Молодец!';feed.className='q-feed good';}
-  else{btn.classList.add('wrong');sBoop();
-    feed.textContent=`Почти! Правильный ответ — ${CH[q.a].short}. Запомни! 😉`;feed.className='q-feed bad';}
-  qScore.textContent=`Правильно: ${qRight}`;
-  clearTimeout(qTimer);qTimer=setTimeout(advance,1500);
-}
-function advance(){qIdx++;qIdx<qSet.length?renderQ():quizEnd();}
-function quizEnd(){
-  qState='end';
-  const ratio=qRight/qSet.length;
-  const stars=ratio>=.95?3:ratio>=.65?2:ratio>=.35?1:0;
-  const msg=ratio>=.95?'Ты настоящий гроссмейстер знаний!':ratio>=.65?'Отлично! Ещё чуть-чуть — и будешь экспертом!':ratio>=.35?'Хорошее начало! Полистай карточки и попробуй снова.':'Не сдавайся! Открой карточки чемпионов — и всё получится!';
-  if(!best||ratio>best.r/best.t){best={r:qRight,t:qSet.length};localStorage.setItem('kk_best',JSON.stringify(best));paintBest();}
-  if(ratio>=.65){sFanfare();burst(innerWidth*.5,innerHeight*.4,110);}else sPop();
-  quizBox.innerHTML=`<div class="q-end"><div class="stars">${'⭐'.repeat(stars)||'🌱'}</div>
-    <h3>${qRight} из ${qSet.length} правильно!</h3><p>${msg}</p>
-    <div class="row"><button class="big-btn purple" id="qAgain">🔁 Играть ещё раз</button>
-    <button class="big-btn green" id="qSettings">⚙ Изменить настройки</button>
-    <a class="big-btn" href="#/album">📔 В альбом</a></div></div>`;
-  $('qAgain').onclick=startRound;
-  $('qSettings').onclick=quizStartScreen;
-}
-$('qRestart').onclick=()=>{if(qState==='play')startRound();else quizStartScreen();sPop();};
-function repaintQuizPhotos(){
-  quizBox.querySelectorAll('.q-opt').forEach(b=>{const i=+b.dataset.i;const oph=b.querySelector('.oph');
-    if(photos[i]&&oph){oph.innerHTML=`<img src="${photos[i]}" alt="">`;bindErr(oph,i,false);}});
-}
-quizStartScreen();
+  var ERAS=[
+    {label:"Первые чемпионы",c:"#F4A300",s:"#FFF1CC",icon:"🏰"},
+    {label:"Советские звёзды",c:"#3FA34D",s:"#E3F5E6",icon:"⭐"},
+    {label:"Битва гигантов",c:"#FF6B6B",s:"#FFE7E7",icon:"⚔️"},
+    {label:"Наши дни",c:"#9B5DE5",s:"#F1E8FC",icon:"🚀"}];
+  var CH=[
+{n:1,name:"Вильгельм Стейниц",short:"Стейниц",wiki:"Стейниц, Вильгельм",nick:"Первый король шахмат",flag:"🇦🇹",country:"Австрия",reign:"1886–1894",age:"почти 50 лет",era:0,glyph:"♚",power:"Придумал правила умной игры: сначала укрепляй фигуры, а потом атакуй!",facts:[["🥇","Самый первый чемпион мира в истории — самый главный из всех!"],["👴","Стал чемпионом, когда ему было почти 50 лет. Никогда не поздно!"],["👑","Учил: король — не трусишка, он тоже умеет сражаться."]]},
+{n:2,name:"Эмануил Ласкер",short:"Ласкер",wiki:"Ласкер, Эмануил",nick:"Чемпион-математик",flag:"🇩🇪",country:"Германия",reign:"1894–1921",age:"25 лет",era:0,glyph:"♟",power:"Угадывал, какие ходы не любит соперник, — и делал именно их!",facts:[["⏳","Был чемпионом 27 лет — дольше всех на свете!"],["🧮","Был математиком и дружил с самим Эйнштейном."],["💪","Один матч выиграл, не проиграв ни одной партии."]]},
+{n:3,name:"Хосе Рауль Капабланка",short:"Капабланка",wiki:"Капабланка, Хосе Рауль",nick:"Шахматная машина",flag:"🇨🇺",country:"Куба",reign:"1921–1927",age:"32 года",era:0,glyph:"♜",power:"Играл так точно и без ошибок, что его прозвали «шахматная машина»!",facts:[["👀","Научился играть в 4 года — просто смотрел, как играет папа."],["🛡️","Целых 8 лет почти никто не мог его победить."],["📚","Написал понятную книжку, по которой учатся шахматисты до сих пор."]]},
+{n:4,name:"Александр Алехин",short:"Алехин",wiki:"Алехин, Александр Александрович",nick:"Художник атаки",flag:"🇫🇷",country:"Россия → Франция",reign:"1927–1935 и 1937–1946",age:"35 лет",era:0,glyph:"♛",power:"Придумывал атаки как фокусник: соперник не успевал понять, что случилось!",facts:[["📖","Готовился к главному матчу как к экзамену — изучил все партии соперника."],["🐴","В его честь назван смелый первый ход конём."],["🙈","Умел играть вслепую — без доски, всё держал в голове!"]]},
+{n:5,name:"Макс Эйве",short:"Эйве",wiki:"Эйве, Макс",nick:"Учитель математики",flag:"🇳🇱",country:"Нидерланды",reign:"1935–1937",age:"34 года",era:0,glyph:"♞",power:"Считал ходы как настоящий математик — и победил самого Алехина!",facts:[["🧮","Работал школьным учителем математики."],["⚖️","Потом стал главным судьёй всех шахматистов мира — президентом ФИДЕ."],["🤝","Был очень честным и вежливым игроком."]]},
+{n:6,name:"Михаил Ботвинник",short:"Ботвинник",wiki:"Ботвинник, Михаил Моисеевич",nick:"Патриарх шахмат",flag:"🚩",country:"СССР",reign:"1948–1963 (с перерывами)",age:"36 лет",era:1,glyph:"♜",power:"Готовился к партиям как учёный и вырастил целую плеяду чемпионов!",facts:[["🎓","Его учениками были Карпов, Каспаров и Крамник — три чемпиона!"],["💻","Писал шахматные программы для компьютера одним из первых."],["👑","Дважды терял корону и дважды возвращал её себе."]]},
+{n:7,name:"Василий Смыслов",short:"Смыслов",wiki:"Смыслов, Василий Васильевич",nick:"Поющий чемпион",flag:"🚩",country:"СССР",reign:"1957–1958",age:"36 лет",era:1,glyph:"♝",power:"Играл красиво и плавно, как песню, — и лучше всех доигрывал партии до победы!",facts:[["🎤","Так здорово пел, что чуть не стал оперным певцом в Большом театре!"],["💪","В 62 года снова дошёл до главного матча за корону."],["🏁","Его конь и пешки в конце партии творили чудеса."]]},
+{n:8,name:"Михаил Таль",short:"Таль",wiki:"Таль, Михаил Нехемьевич",nick:"Волшебник из Риги",flag:"🚩",country:"СССР · Латвия",reign:"1960–1961",age:"23 года",era:1,glyph:"♛",power:"Не боялся отдавать фигуры — его атаки сверкали как фейерверк!",facts:[["🪄","Его называли волшебником: жертвовал ферзя и выигрывал!"],["⚡","Стал чемпионом в 23 года — совсем молодым."],["😎","Один соперник надел против него тёмные очки — боялся его «гипноза»!"]]},
+{n:9,name:"Тигран Петросян",short:"Петросян",wiki:"Петросян, Тигран Вартанович",nick:"Железный Тигран",flag:"🚩",country:"СССР · Армения",reign:"1963–1969",age:"33 года",era:1,glyph:"♚",power:"Строил неприступную крепость — пробить его защиту было почти невозможно!",facts:[["🛡️","Прозвище «Железный Тигран» говорит само за себя."],["🔮","Замечал опасность раньше, чем она появлялась на доске."],["♜","Хитрил: отдавал ладью за коня — и выигрывал!"]]},
+{n:10,name:"Борис Спасский",short:"Спасский",wiki:"Спасский, Борис Васильевич",nick:"Мастер на все руки",flag:"🚩",country:"СССР → Франция",reign:"1969–1972",age:"32 года",era:1,glyph:"♞",power:"Умел всё: и атаковать, и защищаться, и придумывать хитрости!",facts:[["🌍","Играл в «Матче века» против Фишера — его смотрел весь мир."],["🤝","Был очень добрым и вежливым даже с соперниками."],["🗼","Потом жил во Франции, рядом с Эйфелевой башней."]]},
+{n:11,name:"Бобби Фишер",short:"Фишер",wiki:"Фишер, Роберт Джеймс",nick:"Американский гений",flag:"🇺🇸",country:"США",reign:"1972–1975",age:"29 лет",era:2,glyph:"♛",power:"Побеждал всех подряд — двух сильнейших игроков разгромил со счётом 6:0!",facts:[["🚀","Выиграл у двух претендентов по 6:0 — как будто играл с новичками."],["⏰","Придумал шахматные часы с добавлением времени — ими пользуются до сих пор."],["🕵️","Стал чемпионом и надолго исчез из шахмат, как секретный агент."]]},
+{n:12,name:"Анатолий Карпов",short:"Карпов",wiki:"Карпов, Анатолий Евгеньевич",nick:"Хитрый удав",flag:"🇷🇺",country:"СССР / Россия",reign:"1975–1985",age:"23 года",era:2,glyph:"♟",power:"Медленно-медленно сжимал позицию, как удав, — сопернику становилось нечем дышать!",facts:[["🎁","Получил корону без матча — соперник отказался играть."],["🏆","Выиграл больше 100 турниров — целую гору кубков!"],["⚔️","Сыграл с Каспаровым 5 огромных матчей подряд."]]},
+{n:13,name:"Гарри Каспаров",short:"Каспаров",wiki:"Каспаров, Гарри Кимович",nick:"Шахматный ураган",flag:"🇷🇺",country:"СССР / Россия",reign:"1985–2000",age:"22 года",era:2,glyph:"♛",power:"Считал варианты быстрее всех и атаковал как настоящий ураган!",facts:[["⚡","Стал чемпионом в 22 года — самым молодым на тот момент!"],["🤖","Сыграл знаменитый матч против компьютера Deep Blue."],["👑","Был чемпионом 15 лет — целую эпоху."]]},
+{n:14,name:"Владимир Крамник",short:"Крамник",wiki:"Крамник, Владимир Борисович",nick:"Берлинская стена",flag:"🇷🇺",country:"Россия",reign:"2000–2007",age:"25 лет",era:2,glyph:"♜",power:"Построил «берлинскую стену» — защиту, которую не смог пробить сам Каспаров!",facts:[["🧱","Первым победил Каспарова в матче за корону."],["🛡️","В том матче не проиграл ни одной партии."],["🤝","Вернул шахматам одного-единственного чемпиона мира."]]},
+{n:15,name:"Вишванатан Ананд",short:"Ананд",wiki:"Ананд, Вишванатан",nick:"Молния из Индии",flag:"🇮🇳",country:"Индия",reign:"2007–2013",age:"37 лет",era:3,glyph:"♝",power:"Думал молниеносно — его так и прозвали: Молния!",facts:[["🇮🇳","Первый чемпион мира из Индии — страна им гордится!"],["⚡","В быстрых шахматах был почти непобедим."],["🏁","Один титул защитил, выиграв самую последнюю партию."]]},
+{n:16,name:"Магнус Карлсен",short:"Карлсен",wiki:"Карлсен, Магнус",nick:"Моцарт шахмат",flag:"🇳🇴",country:"Норвегия",reign:"2013–2023",age:"22 года",era:3,glyph:"♞",power:"Выжимал победу даже из равной позиции — как сок из апельсина!",facts:[["📈","Набрал самый высокий рейтинг в истории: 2882!"],["🏆","Был чемпионом сразу в трёх видах шахмат: обычных, быстрых и молниеносных."],["🎯","Сам отказался от короны — захотел новых задач."]]},
+{n:17,name:"Дин Лижэнь",short:"Дин Лижэнь",wiki:"Дин Лижэнь",nick:"Несгибаемый дракон",flag:"🇨🇳",country:"Китай",reign:"2023–2024",age:"30 лет",era:3,glyph:"♜",power:"Не сдавался, даже когда проигрывал, — и вырвал победу в самом конце!",facts:[["🐉","Первый чемпион мира из Китая."],["💯","Сыграл 100 партий подряд без единого поражения!"],["⚡","Выиграл титул в решающих быстрых партиях."]]},
+{n:18,name:"Гукеш Доммараджу",short:"Гукеш",wiki:"Гукеш Доммараджу",nick:"Самый молодой чемпион",flag:"🇮🇳",country:"Индия",reign:"2024–2026",age:"18 лет",era:3,glyph:"♞",power:"Спокойствие как у взрослого, талант как у волшебника!",facts:[["🎂","Самый молодой чемпион в истории — ему было всего 18!"],["🏁","Выиграл титул в самой последней партии матча 2024 года."],["👑","Был чемпионом мира с 2024 по 2026 год."]]},
+{n:19,name:"Жавохир Синдаров",short:"Синдаров",wiki:"Синдаров, Жавохир",wikiAlt:"Жавохир Синдаров",nick:"Чудо из Ташкента",flag:"🇺🇿",country:"Узбекистан",reign:"с 2026 года",age:"21 год",era:3,glyph:"♝",reigning:true,isNew:true,
+ power:"Считает варианты смело и точно — и не боится самых неожиданных ходов!",
+ facts:[["🧒","Стал гроссмейстером в 12 лет — один из самых юных в истории!"],["🥇","Вместе со сборной Узбекистана выиграл шахматную Олимпиаду."],["👑","В 2026 году стал чемпионом мира — первым из Узбекистана!"]]}];
+  var NEW_IDX=CH.length-1;
+  var QUIZ=[
+{q:"Кто был самым первым чемпионом мира?",a:0,o:[0,10,15,7]},
+{q:"Кто был чемпионом дольше всех — целых 27 лет?",a:1,o:[1,7,17,12]},
+{q:"Кого прозвали «шахматной машиной»?",a:2,o:[2,12,6,15]},
+{q:"Кто стал чемпионом в 18 лет — самым молодым в истории?",a:17,o:[17,15,7,12]},
+{q:"Кто придумал шахматные часы с добавлением времени?",a:10,o:[10,4,11,5]},
+{q:"Кого называли «волшебником из Риги»?",a:7,o:[7,8,14,3]},
+{q:"Кто построил «берлинскую стену» против Каспарова?",a:13,o:[13,5,9,11]},
+{q:"Кто играл против компьютера Deep Blue?",a:12,o:[12,1,16,10]},
+{q:"Кто отлично пел и чуть не стал оперным певцом?",a:6,o:[6,10,11,2]},
+{q:"У кого самый высокий рейтинг в истории — 2882?",a:15,o:[15,17,3,12]},
+{q:"Кто стал первым чемпионом мира из Китая?",a:16,o:[16,14,17,15]},
+{q:"Кто был учителем математики, а потом чемпионом?",a:4,o:[4,0,9,1]},
+{q:"Кто стал чемпионом мира в 2026 году?",a:18,o:[18,17,15,12]},
+{q:"Кто первый чемпион мира из Узбекистана?",a:18,o:[18,14,16,7]}];
 
-/* ================= ТОСТ / ФОН ================= */
-const toast=$('toast');let toastT=null;
-function showToast(em,txt){$('toastTxt').textContent=txt;toast.querySelector('.t-emoji').textContent=em;
-  toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),6500);}
-$('toastClose').onclick=()=>toast.classList.remove('show');
-(()=>{const bg=$('bg'),gl=['♜','♞','♝','♛','♚','♟','♞','♜','♟','♝'];
-gl.forEach(g=>{const s=document.createElement('span');s.className='fg';s.textContent=g;
-  s.style.left=(3+Math.random()*94)+'%';s.style.fontSize=(60+Math.random()*130)+'px';
-  s.style.color=COLORS[(Math.random()*COLORS.length)|0];
-  const d=50+Math.random()*45;s.style.animationDuration=d+'s';s.style.animationDelay=(-Math.random()*d)+'s';
-  bg.appendChild(s);});})();
+  function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+  var viewed=new Set(lsGet('sgch_viewed',[])),celebrated=!!lsGet('sgch_celebrated',false);
+  var soundOn=CFG.sound&&lsGet('sgch_sound',true)!==false;
+  var lastChamp=lsGet('sgch_last',0),best=lsGet('sgch_best',null);
+  var cur=-1,page='album',pend=null,autoOn=false,autoTimer=null,filterEra=-1,searchQ='';
+  var photos={},photosDone=false,photosBusy=false,engaged=false;
 
-/* ================= РОУТИНГ (отдельные страницы) ================= */
-function go(path){location.hash='#/'+path;}
-function parseHash(){
-  const h=location.hash.replace(/^#\/?/,'');const [p,id]=h.split('/');
-  if(p==='cards')return{page:'cards',id:id!==undefined?+id:NaN};
-  if(p==='quiz')return{page:'quiz'};
-  return{page:'album'};
-}
-function route(){
-  const r=parseHash();const prevPage=page;page=r.page;
-  if(prevPage==='cards'&&page!=='cards')setAuto(false);
-  if(prevPage==='quiz'&&page!=='quiz'){clearTimeout(qTimer);}
-  document.querySelectorAll('.page').forEach(s=>s.classList.remove('active'));
-  $('page-'+page).classList.add('active');
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.nav===page));
-  document.title='Шахматные короли · '+({album:'Альбом чемпионов',cards:'Карточки чемпионов',quiz:'Викторина знатоков'})[page];
-  window.scrollTo(0,0);
-  if(page==='album'){renderAlbum();updateStars();}
-  if(page==='cards'){
-    let i=Number.isFinite(r.id)?r.id:lastChamp;
-    if(!Number.isFinite(i)||i<0||i>=CH.length)i=0;
-    if(cur!==i)selectChampion(i,true);else{fillCard(i);markViewed(i);}
+  /* ── звук ── */
+  var actx=null;
+  function ensureAudio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();}
+  root.addEventListener('pointerdown',ensureAudio);
+  function tone(f,dur,type,g,delay){
+    if(!soundOn||!actx)return;
+    var t=actx.currentTime+(delay||0),o=actx.createOscillator(),ga=actx.createGain();
+    o.type=type||'sine';o.frequency.value=f;ga.gain.setValueAtTime(.0001,t);
+    ga.gain.exponentialRampToValueAtTime(g||.12,t+.015);ga.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(ga);ga.connect(actx.destination);o.start(t);o.stop(t+dur+.05);
   }
-  if(page==='quiz'&&qState==='play'&&qAnswered)advance();
-}
-$('logoBtn').onclick=()=>go('album');
-addEventListener('hashchange',route);
+  function sPop(){tone(620,.09,'sine',.1);tone(880,.1,'sine',.08,.05);}
+  function sStar(){tone(784,.14,'triangle',.11);tone(1046,.14,'triangle',.11,.08);}
+  function sTada(){[523,659,784].forEach(function(f,i){tone(f,.16,'triangle',.12,i*.09);});}
+  function sBoop(){tone(190,.2,'triangle',.12);}
+  function sFan(){[523,659,784,1046].forEach(function(f,i){tone(f,.22,'triangle',.13,i*.13);});}
+  function paintSound(){var b=$('sound');b.textContent=soundOn?'🔊':'🔇';b.classList.toggle('sgch-off',!soundOn);
+    b.setAttribute('aria-pressed',String(soundOn));b.title=soundOn?'Звук включён':'Звук выключен';}
+  $('sound').addEventListener('click',function(){soundOn=!soundOn;lsSet('sgch_sound',soundOn);paintSound();if(soundOn){ensureAudio();sPop();}});
+  paintSound();
 
-/* ================= КЛАВИАТУРА ================= */
-document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT')return;
-  if(page==='cards'){
-    if(e.key==='ArrowRight')goChamp(cur+1);
-    else if(e.key==='ArrowLeft')goChamp(cur-1);
-    else if(/^[1-9]$/.test(e.key))goChamp(+e.key-1);
-  }else if(page==='quiz'&&qState==='play'&&!qAnswered){
-    const n=+e.key;if(n>=1&&n<=qOpts){const b=quizBox.querySelectorAll('.q-opt')[n-1];if(b)b.click();}
+  /* ── конфетти ── */
+  var cv=$('confetti'),cx=cv.getContext('2d'),parts=[],confRun=false,confPaused=false;
+  var COLORS=['#FFB703','#FB8500','#FF6B6B','#3FA34D','#4CC9F0','#9B5DE5','#F4A300'];
+  function sizeCv(){var d=Math.min(window.devicePixelRatio||1,1.5),w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;
+    cv.width=Math.round(w*d);cv.height=Math.round(h*d);cx.setTransform(d,0,0,d,0,0);}
+  function burst(x,y,n){
+    if(reduced)return;
+    n=Math.min(n||70,innerWidth<600?42:110);
+    for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=4+Math.random()*8;
+      parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,g:.22,r:3+Math.random()*5,
+        c:COLORS[(Math.random()*COLORS.length)|0],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:70+Math.random()*40});}
+    if(!confRun&&!confPaused){confRun=true;requestAnimationFrame(confStep);}
   }
-});
+  function confStep(){
+    if(confPaused){confRun=false;return;}
+    cx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+    parts=parts.filter(function(p){return p.life>0&&p.y<innerHeight+40;});
+    for(var i=0;i<parts.length;i++){var p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.99;p.rot+=p.vr;p.life--;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life/30);
+      cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();}
+    if(parts.length)requestAnimationFrame(confStep);else{confRun=false;cx.clearRect(0,0,cv.clientWidth,cv.clientHeight);}
+  }
+  function burstAt(el,n){if(!el)return;var r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n);}
 
-/* ================= СТАРТ ================= */
-renderFilters();
-updateStars();
-route();
-loadPhotos();
+  /* ── фото: прямой src из ответа API ── */
+  var PK='sgch_photos_v4',TTL=7*864e5;
+  function hintTxt(){return photosDone?'шахматный аватар':'загружаем фото…';}
+  function avatar(c,big){return '<div class="sgch-avatar"><span class="g">'+c.glyph+'</span><span class="ini">'+c.short+'</span>'+(big?'<span class="hint">'+hintTxt()+'</span>':'')+'</div>';}
+  function miniAv(c){return '<div class="sgch-mav"><span class="g">'+c.glyph+'</span><span class="t">'+hintTxt()+'</span></div>';}
+  function bindErr(box,i,big){
+    var im=box&&box.querySelector('img');if(!im)return;
+    im.addEventListener('error',function(){box.innerHTML=big?avatar(CH[i],true):miniAv(CH[i]);},{once:true});
+  }
+  function imgTag(i,kind){
+    var u=photos[i],c=CH[i];
+    if(!u)return kind==='card'?avatar(c,true):(kind==='mini'?miniAv(c):'<span class="sgch-oav">'+c.glyph+'</span>');
+    var attrs=kind==='card'?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"';
+    return '<img src="'+u+'" alt="'+(kind==='opt'?'':'Фото: '+c.name)+'" '+attrs+'>';
+  }
+  function titleKeys(c){return c.wikiAlt?[c.wiki,c.wikiAlt]:[c.wiki];}
+  function applyMap(m){CH.forEach(function(c,i){titleKeys(c).forEach(function(t){if(!photos[i]&&m&&m[t])photos[i]=m[t];});});}
+  function missingIdx(){var out=[];CH.forEach(function(c,i){if(!photos[i])out.push(i);});return out;}
+  function repaintAll(){renderAlbum();refreshCardPhoto();repaintQuizPhotos();paintSpot();}
+  function fetchBatch(){
+    var titles=[];CH.forEach(function(c){titleKeys(c).forEach(function(t){if(titles.indexOf(t)<0)titles.push(t);});});
+    var url='https://ru.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1'
+      +'&prop=pageimages&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(titles.join('|'));
+    return fetch(url).then(function(r){return r.json();}).then(function(j){
+      var map={},byTitle={};
+      ((j.query&&j.query.normalized)||[]).forEach(function(x){map[x.from]=x.to;});
+      ((j.query&&j.query.redirects)||[]).forEach(function(x){map[x.from]=x.to;});
+      ((j.query&&j.query.pages)||[]).forEach(function(p){if(p.thumbnail&&p.thumbnail.source)byTitle[p.title]=p.thumbnail.source;});
+      var out={};Object.keys(byTitle).forEach(function(t){out[t]=byTitle[t];});
+      CH.forEach(function(c){titleKeys(c).forEach(function(t){var k=t,g=0;while(map[k]&&g++<6)k=map[k];
+        if(byTitle[k])out[t]=byTitle[k];});});
+      return out;
+    });
+  }
+  function fetchSummary(i){
+    var keys=titleKeys(CH[i]);
+    return keys.reduce(function(chain,t){
+      return chain.then(function(found){
+        if(found)return found;
+        return fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t))
+          .then(function(r){return r.ok?r.json():null;})
+          .then(function(j){return j?((j.thumbnail&&j.thumbnail.source)||(j.originalimage&&j.originalimage.source)||null):null;})
+          .catch(function(){return null;});
+      });
+    },Promise.resolve(null));
+  }
+  function saveCache(){var m={};CH.forEach(function(c,i){if(photos[i])m[c.wiki]=photos[i];});lsSet(PK,{t:Date.now(),m:m});}
+  function finish(){photosDone=true;photosBusy=false;$('retryPhotos').classList.remove('sgch-busy');saveCache();repaintAll();}
+  function loadPhotos(force){
+    if(!CFG.photos){photosDone=true;repaintAll();return;}
+    if(photosBusy)return;
+    if(force){lsDel(PK);photos={};photosDone=false;repaintAll();}
+    var cache=lsGet(PK,null),complete=cache&&cache.m&&Object.keys(cache.m).length>=CH.length;
+    if(!force&&cache&&cache.t&&Date.now()-cache.t<TTL&&complete){applyMap(cache.m);photosDone=true;repaintAll();return;}
+    if(cache&&cache.m)applyMap(cache.m);
+    photosBusy=true;$('retryPhotos').classList.add('sgch-busy');
+    fetchBatch().then(function(m){
+      applyMap(m);repaintAll();
+      var miss=missingIdx();
+      if(!miss.length){finish();return;}
+      return Promise.all(miss.map(function(i){return fetchSummary(i).then(function(u){if(u)photos[i]=u;});})).then(finish);
+    }).catch(function(){
+      var miss=missingIdx();
+      if(!miss.length){finish();return;}
+      return Promise.all(miss.map(function(i){return fetchSummary(i).then(function(u){if(u)photos[i]=u;});})).then(finish);
+    }).catch(finish);
+  }
+  $('retryPhotos').addEventListener('click',function(){showToast('📷','Обновляем фотографии чемпионов…');sPop();loadPhotos(true);});
+  function refreshCardPhoto(){
+    var box=root.querySelector('[data-el="photoCol"] .sgch-phbox');
+    if(box&&cur>=0){box.innerHTML=imgTag(cur,'card');box.classList.toggle('sgch-shimmer',!photos[cur]&&!photosDone);bindErr(box,cur,true);}
+  }
+  function paintSpot(){var box=$('spotPh');if(!box)return;box.innerHTML=imgTag(NEW_IDX,'mini');bindErr(box,NEW_IDX,false);}
+  $('spotBtn').addEventListener('click',function(){navigate('cards',NEW_IDX);});
+
+  /* ── плотность сетки ── */
+  var dens=lsGet('sgch_dens',null);
+  if(dens!=='lg'&&dens!=='md'&&dens!=='sm')dens=(innerWidth>=1500&&innerHeight<=1150)?'sm':'md';
+  function setDensity(d,save){
+    dens=d;root.classList.remove('sgch-d-lg','sgch-d-md','sgch-d-sm');root.classList.add('sgch-d-'+d);
+    $$('#sgch [data-el="dens"] button').forEach(function(b){b.classList.toggle('sgch-on',b.dataset.d===d);
+      b.setAttribute('aria-pressed',String(b.dataset.d===d));});
+    if(save!==false)lsSet('sgch_dens',d);
+  }
+  $('dens').addEventListener('click',function(e){var b=e.target.closest('button[data-d]');if(!b)return;setDensity(b.dataset.d);sPop();});
+  setDensity(dens,false);
+
+  /* ── альбом ── */
+  var grid=$('grid');
+  function renderFilters(){
+    var all=[{label:'Все',c:'#219EBC',v:-1}].concat(ERAS.map(function(e,i){return {label:e.label,c:e.c,v:i};}));
+    $('filters').innerHTML=all.map(function(x){
+      return '<button type="button" class="sgch-fchip'+(filterEra===x.v?' sgch-on':'')+'" style="--fc:'+x.c+'" data-v="'+x.v+'">'+x.label+'</button>';}).join('');
+  }
+  $('filters').addEventListener('click',function(e){
+    var b=e.target.closest('.sgch-fchip');if(!b)return;filterEra=+b.dataset.v;renderFilters();renderAlbum();sPop();});
+  function renderAlbum(){
+    var q=searchQ.trim().toLowerCase();
+    var list=CH.map(function(c,i){return {c:c,i:i};}).filter(function(o){
+      return (filterEra<0||o.c.era===filterEra)&&(!q||o.c.name.toLowerCase().indexOf(q)>-1||o.c.short.toLowerCase().indexOf(q)>-1||o.c.nick.toLowerCase().indexOf(q)>-1||o.c.country.toLowerCase().indexOf(q)>-1);});
+    if(!list.length){grid.innerHTML='<div class="sgch-empty"><span class="big">🔎</span>Никого не нашли. Попробуй другое имя!</div>';return;}
+    grid.innerHTML=list.map(function(o,k){
+      var c=o.c,i=o.i,e=ERAS[c.era];
+      return '<button type="button" class="sgch-achamp'+(viewed.has(i)?' sgch-viewed':'')+(c.reigning?' sgch-reigning':'')+'" data-i="'+i+'" style="--mc:'+e.c+';--mcs:'+e.s+';transition-delay:'+Math.min(k*35,420)+'ms" aria-label="Открыть: '+c.name+'">'
+        +'<span class="num">№'+c.n+'</span><span class="star">⭐</span>'
+        +'<div class="sgch-aph">'+imgTag(i,'mini')
+        +(c.reigning?'<span class="tag">👑 сейчас</span>':'')
+        +(c.isNew?'<span class="ribbon">2026</span>':'')+'</div>'
+        +'<div class="nm">'+c.short+'</div><div class="yr">'+c.reign+'</div><div class="ct">'+c.flag+' '+c.country+'</div>'
+        +'<span class="go">Открыть →</span></button>';}).join('');
+    $$('#sgch .sgch-achamp').forEach(function(b){bindErr(b.querySelector('.sgch-aph'),+b.dataset.i,false);});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      $$('#sgch .sgch-achamp').forEach(function(b){b.classList.add('sgch-in');});});});
+  }
+  grid.addEventListener('click',function(e){var b=e.target.closest('.sgch-achamp');if(b)navigate('cards',+b.dataset.i);});
+  var si=$('search');
+  si.addEventListener('input',function(){searchQ=si.value;$('searchBox').classList.toggle('sgch-has',!!searchQ);renderAlbum();});
+  $('searchClr').addEventListener('click',function(){si.value='';searchQ='';$('searchBox').classList.remove('sgch-has');renderAlbum();si.focus();});
+  $('resetStars').addEventListener('click',function(){
+    viewed=new Set();celebrated=false;lsDel('sgch_viewed');lsDel('sgch_celebrated');
+    updateStars();renderAlbum();paintStarBox();showToast('↺','Звёзды сброшены — собирай коллекцию заново!');sPop();});
+  (function(){var seq=CH.map(function(c){return '<span>'+c.flag+' '+c.short+' <b>· '+c.reign.replace('с ','').split('–')[0]+'</b></span>';}).join('');
+    $('track').innerHTML='<div class="sgch-seq">'+seq+'</div><div class="sgch-seq" aria-hidden="true">'+seq+'</div>';})();
+
+  /* ── карточка ── */
+  function fillCard(i){
+    var c=CH[i],e=ERAS[c.era],lay=$('clayout');
+    lay.style.setProperty('--era',e.c);lay.style.setProperty('--eras',e.s);
+    $('photoCol').innerHTML='<figure class="sgch-polaroid"><span class="sgch-tape"></span><span class="sgch-nbadge">№'+c.n+'</span>'
+      +'<div class="sgch-phbox'+(photos[i]||photosDone?'':' sgch-shimmer')+'">'+imgTag(i,'card')+'</div>'
+      +'<figcaption>'+c.short+'<small>'+c.reign+'</small></figcaption></figure>'
+      +'<div class="sgch-erapill"><span>'+e.icon+' '+e.label+(c.reigning?' · 👑 действующий чемпион':'')+'</span></div>';
+    bindErr(root.querySelector('[data-el="photoCol"] .sgch-phbox'),i,true);
+    $('infoCol').innerHTML='<h2 class="sgch-cname sgch-pop">'+c.name+'</h2>'
+      +'<div class="sgch-pop"><span class="sgch-cnick">✨ '+c.nick+'</span></div>'
+      +'<div class="sgch-meta sgch-pop"><span>'+c.flag+' <b>'+c.country+'</b></span>'
+      +'<span>👑 Чемпион: <b>'+c.reign+'</b></span><span>🎂 Стал чемпионом в <b>'+c.age+'</b></span></div>'
+      +'<div class="sgch-power sgch-pop"><span class="bolt">⚡</span><div><h3>СУПЕРСИЛА</h3><p>'+c.power+'</p></div></div>'
+      +'<ul class="sgch-facts sgch-pop">'+c.facts.map(function(f){return '<li><span class="em">'+f[0]+'</span><span>'+f[1]+'</span></li>';}).join('')+'</ul>';
+    var pops=$$('#sgch .sgch-pop');
+    pops.forEach(function(el,k){el.classList.remove('sgch-in');el.style.transitionDelay=(k*70)+'ms';});
+    void $('infoCol').offsetWidth;pops.forEach(function(el){el.classList.add('sgch-in');});
+    $('cnt').textContent=c.n+'/'+CH.length;paintStarBox();
+  }
+  function paintStarBox(){var got=viewed.has(cur);$('starBox').classList.toggle('sgch-got',got);
+    $('starTxt').textContent=got?'Звезда собрана! ⭐':'Открой чемпиона — получи звезду!';}
+  function markViewed(i){
+    if(viewed.has(i))return;
+    viewed.add(i);lsSet('sgch_viewed',Array.from(viewed));updateStars();paintStarBox();
+    burstAt($('starBox'),40);sStar();
+    if(viewed.size===CH.length&&!celebrated){celebrated=true;lsSet('sgch_celebrated',true);
+      setTimeout(function(){sFan();burst(innerWidth*.3,innerHeight*.3,90);burst(innerWidth*.7,innerHeight*.25,90);
+        showToast('🏆','Ура! Ты открыл всех '+CH.length+' чемпионов! Ты настоящий знаток шахмат!');},450);}
+  }
+  function updateStars(){
+    $('starCount').textContent=viewed.size;$('pcNum').textContent=viewed.size;
+    $('pcBar').style.width=(viewed.size/CH.length*100)+'%';
+    $('pcCrown').classList.toggle('sgch-on',viewed.size===CH.length);
+    $('pcNote').textContent=viewed.size===CH.length?'Коллекция собрана! Ты чемпион! 🎉':'Осталось открыть '+(CH.length-viewed.size)+' — и корона твоя!';
+    $$('#sgch .sgch-achamp').forEach(function(b){b.classList.toggle('sgch-viewed',viewed.has(+b.dataset.i));});
+  }
+  function selectChampion(i,silent){
+    i=(i+CH.length)%CH.length;
+    if(i===cur){paintStarBox();return;}
+    cur=i;lastChamp=i;lsSet('sgch_last',i);
+    $('aria').textContent='Чемпион номер '+CH[i].n+': '+CH[i].name;
+    var lay=$('clayout');lay.style.opacity='0';lay.style.transform='translateY(12px)';
+    clearTimeout(pend);
+    pend=setTimeout(function(){fillCard(i);lay.style.transition='opacity .3s,transform .3s';lay.style.opacity='1';lay.style.transform='none';markViewed(i);},reduced?0:170);
+    if(!silent)sPop();
+    if(autoOn)restartAuto();
+  }
+  $('prev').addEventListener('click',function(){navigate('cards',(cur-1+CH.length)%CH.length);});
+  $('next').addEventListener('click',function(){navigate('cards',(cur+1)%CH.length);});
+  $('rand').addEventListener('click',function(){var r;do{r=(Math.random()*CH.length)|0;}while(r===cur&&CH.length>1);navigate('cards',r);});
+  function restartAuto(){clearInterval(autoTimer);autoTimer=setInterval(function(){
+    var n=(cur+1)%CH.length;
+    if(MULTI){selectChampion(n);}else{history.replaceState(null,'','#sgch-cards-'+n);selectChampion(n);}},5000);}
+  function setAuto(on){autoOn=on;var b=$('auto');b.classList.toggle('sgch-on',on);b.textContent=on?'⏸ Стоп':'▶ Автопоказ';
+    clearInterval(autoTimer);if(on)restartAuto();}
+  $('auto').addEventListener('click',function(){setAuto(!autoOn);sPop();});
+
+  /* ── викторина ── */
+  var quizBox=$('quizBox'),qState='idle',qSet=[],qIdx=0,qRight=0,qAnswered=false,qTimer=null,qOpts=3,qCount=6;
+  function paintBest(){$('bestPill').textContent=best?('Рекорд: '+best.r+'/'+best.t):'Рекорд: —';}
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function quizStartScreen(){
+    qState='idle';clearTimeout(qTimer);$('qScore').textContent='Правильно: 0';
+    quizBox.innerHTML='<div class="sgch-qstart"><span class="big">🧠</span>'
+      +'<p>Ответь на вопросы о чемпионах мира — их теперь '+CH.length+', вместе с чемпионом 2026 года! За правильный ответ — конфетти и звезда. Ошибся — не беда, узнаешь новое.</p>'
+      +'<div class="sgch-qsets"><div class="sgch-qset"><label>СКОЛЬКО ВОПРОСОВ</label><div class="sgch-seg" data-set="count">'
+      +'<button type="button" data-v="6" class="'+(qCount===6?'sgch-on':'')+'">6</button>'
+      +'<button type="button" data-v="10" class="'+(qCount===10?'sgch-on':'')+'">10</button></div></div>'
+      +'<div class="sgch-qset"><label>СКОЛЬКО ОТВЕТОВ (СЛОЖНОСТЬ)</label><div class="sgch-seg" data-set="opts">'
+      +'<button type="button" data-v="3" class="'+(qOpts===3?'sgch-on':'')+'">3 · легко</button>'
+      +'<button type="button" data-v="4" class="'+(qOpts===4?'sgch-on':'')+'">4 · сложно</button></div></div></div>'
+      +'<button type="button" class="sgch-btn sgch-purple" data-act="go">🚀 Играть!</button></div>';
+  }
+  function startRound(){
+    qState='play';qIdx=0;qRight=0;qAnswered=false;
+    qSet=shuffle(QUIZ).slice(0,qCount).map(function(q){
+      var opts=q.o.slice();
+      if(qOpts===3){opts=[q.a].concat(shuffle(opts.filter(function(x){return x!==q.a;})).slice(0,2));}
+      return {q:q.q,a:q.a,o:shuffle(opts)};});
+    renderQ();sPop();
+  }
+  function renderQ(){
+    qAnswered=false;var q=qSet[qIdx];
+    $('qScore').textContent='Правильно: '+qRight;
+    quizBox.innerHTML='<div class="sgch-qdots">'+qSet.map(function(_,k){return '<i class="'+(k<qIdx?'done':k===qIdx?'now':'')+'"></i>';}).join('')+'</div>'
+      +'<p class="sgch-qtext">Вопрос '+(qIdx+1)+' из '+qSet.length+': '+q.q+'</p>'
+      +'<div class="sgch-qopts'+(qOpts===4?' n4':'')+'">'+q.o.map(function(i){
+        return '<button type="button" class="sgch-qopt" data-i="'+i+'"><span class="sgch-oph">'+imgTag(i,'opt')+'</span>'+CH[i].short+'</button>';}).join('')+'</div>'
+      +'<div class="sgch-qfeed" data-el="qFeed"></div>';
+    $$('#sgch .sgch-qopt').forEach(function(b){bindErr(b.querySelector('.sgch-oph'),+b.dataset.i,false);});
+  }
+  function answer(btn){
+    if(qAnswered)return;qAnswered=true;
+    var q=qSet[qIdx],chosen=+btn.dataset.i,ok=chosen===q.a;
+    $$('#sgch .sgch-qopt').forEach(function(b){b.disabled=true;if(+b.dataset.i===q.a)b.classList.add('correct');});
+    var feed=root.querySelector('[data-el="qFeed"]');
+    if(ok){qRight++;sTada();burstAt(btn,60);feed.textContent='🎉 Правильно! Молодец!';feed.className='sgch-qfeed good';}
+    else{btn.classList.add('wrong');sBoop();feed.textContent='Почти! Правильный ответ — '+CH[q.a].short+'. Запомни! 😉';feed.className='sgch-qfeed bad';}
+    $('qScore').textContent='Правильно: '+qRight;
+    clearTimeout(qTimer);qTimer=setTimeout(advance,1500);
+  }
+  function advance(){qIdx++;if(qIdx<qSet.length)renderQ();else quizEnd();}
+  function quizEnd(){
+    qState='end';var ratio=qRight/qSet.length;
+    var stars=ratio>=.95?3:ratio>=.65?2:ratio>=.35?1:0;
+    var msg=ratio>=.95?'Ты настоящий гроссмейстер знаний!':ratio>=.65?'Отлично! Ещё чуть-чуть — и будешь экспертом!':ratio>=.35?'Хорошее начало! Полистай карточки и попробуй снова.':'Не сдавайся! Открой карточки чемпионов — и всё получится!';
+    if(!best||ratio>best.r/best.t){best={r:qRight,t:qSet.length};lsSet('sgch_best',best);paintBest();}
+    if(ratio>=.65){sFan();burst(innerWidth*.5,innerHeight*.4,110);}else sPop();
+    quizBox.innerHTML='<div class="sgch-qend"><div class="stars">'+(stars?'⭐'.repeat(stars):'🌱')+'</div>'
+      +'<h3>'+qRight+' из '+qSet.length+' правильно!</h3><p>'+msg+'</p>'
+      +'<div class="row"><button type="button" class="sgch-btn sgch-purple" data-act="again">🔁 Играть ещё раз</button>'
+      +'<button type="button" class="sgch-btn sgch-green" data-act="settings">⚙ Изменить настройки</button>'
+      +'<a class="sgch-btn" data-nav="album" href="'+navHref('album')+'">📔 В альбом</a></div></div>';
+    syncNavHrefs();
+  }
+  quizBox.addEventListener('click',function(e){
+    var opt=e.target.closest('.sgch-qopt');if(opt&&!opt.disabled){answer(opt);return;}
+    var seg=e.target.closest('.sgch-seg button');
+    if(seg){var v=+seg.dataset.v;if(seg.parentNode.dataset.set==='count')qCount=v;else qOpts=v;quizStartScreen();sPop();return;}
+    var act=e.target.closest('[data-act]');if(!act)return;
+    if(act.dataset.act==='go'||act.dataset.act==='again')startRound();else quizStartScreen();
+  });
+  $('qRestart').addEventListener('click',function(){if(qState==='play')startRound();else quizStartScreen();sPop();});
+  function repaintQuizPhotos(){$$('#sgch .sgch-qopt').forEach(function(b){var i=+b.dataset.i,o=b.querySelector('.sgch-oph');
+    if(photos[i]&&o){o.innerHTML=imgTag(i,'opt');bindErr(o,i,false);}});}
+
+  /* ── тост ── */
+  var toast=$('toast'),toastT=null;
+  function showToast(em,txt){$('toastTxt').textContent=txt;toast.querySelector('.te').textContent=em;
+    toast.classList.add('sgch-on');clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove('sgch-on');},6500);}
+  $('toastClose').addEventListener('click',function(){toast.classList.remove('sgch-on');});
+
+  /* ── фон + пауза вне экрана ── */
+  (function(){var bg=$('bg'),gl=innerWidth<760?['♞','♝','♜','♟']:['♜','♞','♝','♛','♚','♟','♞','♜'];
+    gl.forEach(function(g){var s=document.createElement('span');s.className='sgch-fg';s.textContent=g;
+      s.style.left=(3+Math.random()*94)+'%';s.style.fontSize=(58+Math.random()*120)+'px';
+      s.style.color=COLORS[(Math.random()*COLORS.length)|0];
+      var d=52+Math.random()*44;s.style.animationDuration=d+'s';s.style.animationDelay=(-Math.random()*d)+'s';
+      bg.appendChild(s);});})();
+  var visible=true;
+  function syncIdle(){root.classList.toggle('sgch-idle',!visible||document.hidden);}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){visible=es[0].isIntersecting;syncIdle();},{threshold:0}).observe(root);
+  }
+  document.addEventListener('visibilitychange',function(){
+    confPaused=document.hidden;syncIdle();
+    if(!document.hidden&&parts.length&&!confRun){confRun=true;requestAnimationFrame(confStep);}
+  });
+
+  /* ── липкая шапка темы + админ-бар ── */
+  function measureOffset(){
+    var off=0,ds=root.dataset.stickyOffset;
+    if(ds&&ds!=='auto'){off=parseFloat(ds)||0;}
+    else{
+      var admin=document.getElementById('wpadminbar');if(admin)off+=admin.getBoundingClientRect().height;
+      var sels=['[data-sg-header]','.sg-header','.site-header','#masthead','header.site-header','.elementor-location-header','.et-l--header','.header-main','.site-branding-wrapper','.demo-site-header'];
+      for(var i=0;i<sels.length;i++){var el=document.querySelector(sels[i]);
+        if(el&&!root.contains(el)){var cs=getComputedStyle(el);
+          if(cs.position==='fixed'||cs.position==='sticky')off+=el.getBoundingClientRect().height;break;}}
+    }
+    off=Math.max(0,Math.min(off,220));
+    root.style.setProperty('--sgch-sticky-top',off+'px');
+    var nav=$('nav');if(nav)root.style.setProperty('--sgch-nav-h',Math.round(nav.getBoundingClientRect().height)+'px');
+  }
+
+  /* ── маршрутизация ── */
+  function navHref(view,champ){
+    if(MULTI&&CFG.urls[view]){
+      var u=CFG.urls[view];
+      if(view==='cards'&&champ!=null)u+=(u.indexOf('?')>-1?'&':'?')+'sgch_champ='+champ;
+      return u;
+    }
+    return '#sgch-'+view+(view==='cards'&&champ!=null?'-'+champ:'');
+  }
+  function syncNavHrefs(){
+    $$('#sgch [data-nav]').forEach(function(a){
+      var v=a.dataset.nav;a.setAttribute('href',navHref(v));
+      a.classList.toggle('sgch-on',v===page&&!!a.closest('.sgch-tabs'));
+    });
+  }
+  function navigate(view,champ){
+    var href=navHref(view,champ);
+    if(MULTI&&CFG.urls[view]){window.location.assign(href);return;}
+    if(location.hash===href){applyRoute(view,champ,true);return;}
+    location.hash=href;
+  }
+  function parseHash(){
+    var h=location.hash.replace(/^#/,'');
+    if(h.indexOf('sgch-')!==0)return null;
+    var p=h.slice(5).split('-'),v=p[0],id=parseInt(p[1],10);
+    if(v!=='album'&&v!=='cards'&&v!=='quiz')v='album';
+    return {view:v,champ:isNaN(id)?null:id};
+  }
+  function readChampFromUrl(){
+    var m=location.search.match(/[?&]sgch_champ=(\d+)/);if(m)return parseInt(m[1],10);
+    var h=location.hash.match(/^#sgch-(\d+)$/);if(h)return parseInt(h[1],10);
+    return null;
+  }
+  function applyRoute(view,champ,scroll){
+    var prev=page;page=view;
+    if(prev==='cards'&&view!=='cards')setAuto(false);
+    if(prev==='quiz'&&view!=='quiz')clearTimeout(qTimer);
+    $$('#sgch .sgch-view').forEach(function(s){s.classList.toggle('sgch-on',s.dataset.view===view);});
+    syncNavHrefs();
+    if(view==='album'){renderAlbum();updateStars();paintSpot();}
+    if(view==='cards'){
+      var i=(champ!=null&&champ>=0&&champ<CH.length)?champ:(lastChamp||0);
+      if(i<0||i>=CH.length)i=0;
+      if(cur!==i)selectChampion(i,true);else{fillCard(i);markViewed(i);}
+    }
+    if(view==='quiz'&&qState==='play'&&qAnswered)advance();
+    measureOffset();sizeCv();
+    if(scroll){
+      var top=root.getBoundingClientRect().top+window.pageYOffset-(parseFloat(getComputedStyle(root).getPropertyValue('--sgch-sticky-top'))||0)-10;
+      window.scrollTo({top:Math.max(0,top),behavior:reduced?'auto':'smooth'});
+    }
+  }
+  root.addEventListener('click',function(e){
+    var a=e.target.closest('[data-nav]');
+    if(!a)return;
+    if(MULTI&&CFG.urls[a.dataset.nav])return;
+    e.preventDefault();navigate(a.dataset.nav);
+  });
+  $('brand').addEventListener('click',function(){navigate('album');});
+  window.addEventListener('hashchange',function(){
+    if(MULTI)return;
+    var r=parseHash();if(r)applyRoute(r.view,r.champ,true);
+  });
+
+  /* ── клавиатура ── */
+  root.addEventListener('pointerenter',function(){engaged=true;});
+  root.addEventListener('pointerleave',function(){engaged=false;});
+  root.addEventListener('focusin',function(){engaged=true;});
+  root.addEventListener('focusout',function(){engaged=false;});
+  document.addEventListener('keydown',function(e){
+    if(!engaged||!visible)return;
+    var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+    if(page==='cards'){
+      if(e.key==='ArrowRight'){e.preventDefault();navigate('cards',(cur+1)%CH.length);}
+      else if(e.key==='ArrowLeft'){e.preventDefault();navigate('cards',(cur-1+CH.length)%CH.length);}
+      else if(/^[1-9]$/.test(e.key)){navigate('cards',+e.key-1);}
+    }else if(page==='quiz'&&qState==='play'&&!qAnswered){
+      var n=+e.key;if(n>=1&&n<=qOpts){var b=$$('#sgch .sgch-qopt')[n-1];if(b)b.click();}
+    }
+  });
+
+  var rt=null;
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){measureOffset();sizeCv();},150);},{passive:true});
+  window.addEventListener('orientationchange',function(){setTimeout(function(){measureOffset();sizeCv();},250);});
+  window.addEventListener('load',measureOffset);
+  if('ResizeObserver' in window){new ResizeObserver(function(){measureOffset();}).observe($('nav'));}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measureOffset);
+
+  /* ── старт ── */
+  $$('[data-total]').forEach(function(el){el.textContent=CH.length;});
+  renderFilters();updateStars();paintBest();quizStartScreen();sizeCv();measureOffset();
+  var startView,startChamp=null;
+  if(CFG.view&&['album','cards','quiz'].indexOf(CFG.view)>-1){startView=CFG.view;startChamp=readChampFromUrl();}
+  else{var r=parseHash();startView=r?r.view:'album';startChamp=r?r.champ:null;}
+  applyRoute(startView,startChamp,false);
+  loadPhotos(false);
+})();
 </script>
+</div>
+<!-- ══════════════ SG-CHAMPS:END ══════════════ -->
+
+</div>
 </body>
 </html>

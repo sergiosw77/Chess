@@ -6,57 +6,48 @@
 <title>Шахматная нотация — интерактивное задание</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f7ee;margin:0;padding:12px;color:#333}
-  h1{text-align:center;color:#7cb564;font-style:italic;font-weight:600;font-size:clamp(22px,2.6vw,34px);margin:4px 0 8px}
+  body{font-family:"Segoe UI",Arial,sans-serif;background:#f4f7ee;margin:0;padding:10px 14px;color:#333}
+  h1{text-align:center;color:#7cb564;font-style:italic;font-weight:600;font-size:clamp(20px,2.2vw,30px);margin:2px 0 6px}
   .boardWrap{display:flex;justify-content:center}
-  svg.board{width:min(96vw,880px);background:#dff0f4;border-radius:8px}
-  .task{max-width:900px;margin:8px auto;font-size:clamp(15px,1.5vw,19px);text-align:center}
-  /* Ряд карточек: центрирован на ПК, прокручивается свайпом на смартфоне */
-  .cardsScroll{overflow-x:auto;scroll-snap-type:x proximity;padding:4px 6px 10px}
-  .cards{display:flex;flex-wrap:nowrap;width:max-content;margin:0 auto;gap:8px}
-  .card{border:2px solid #e4a5a5;border-radius:8px;background:#fff;padding:6px 4px 8px;text-align:center;
-        width:104px;flex:0 0 auto;scroll-snap-align:center}
-  .card svg{width:92px;height:69px;display:block;margin:0 auto;border:1px solid #e4a5a5;border-radius:4px}
-  .card input{width:64px;margin-top:6px;font-size:18px;text-align:center;border:2px solid #ccc;border-radius:6px;padding:4px 2px;touch-action:manipulation}
+  svg.board{width:min(96vw,760px);background:#dff0f4;border-radius:8px}
+  .task{max-width:900px;margin:6px auto;font-size:clamp(14px,1.4vw,17px);text-align:center}
+  /* ПО УМОЛЧАНИЮ (смартфон/планшет): 2 строки по 4 карточки */
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:520px;margin:0 auto}
+  .card{border:2px solid #e4a5a5;border-radius:8px;background:#fff;padding:5px 4px 7px;text-align:center}
+  .card svg{width:100%;height:auto;display:block;margin:0 auto;border:1px solid #e4a5a5;border-radius:4px}
+  .card input{width:78%;margin-top:5px;font-size:16px;text-align:center;border:2px solid #ccc;border-radius:6px;padding:4px 2px;touch-action:manipulation}
   .card.ok input{border-color:#5cb85c;background:#eaf7ea}
   .card.bad input{border-color:#d9534f;background:#fdeaea}
-  .card .fb{font-size:13px;height:16px;margin-top:3px}
-  .swipeHint{display:none;text-align:center;color:#999;font-size:13px;margin:-4px 0 6px}
-  .btns{text-align:center;margin:12px 0}
-  button{font-size:16px;padding:10px 18px;margin:4px 6px;border:none;border-radius:10px;cursor:pointer;
+  .card .fb{font-size:12px;height:15px;margin-top:2px}
+  .btns{text-align:center;margin:10px 0}
+  button{font-size:15px;padding:9px 16px;margin:3px 5px;border:none;border-radius:10px;cursor:pointer;
          background:#7cb564;color:#fff;touch-action:manipulation}
   button.sec{background:#a8c99a}
-  #score{text-align:center;font-size:clamp(15px,1.5vw,18px);margin:6px;color:#c62828;min-height:20px}
+  #score{text-align:center;font-size:clamp(14px,1.4vw,17px);margin:4px;color:#c62828;min-height:18px}
   /* ИТОГОВОЕ ОКНО */
   #overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
   #overlay.open{display:flex}
-  .modal{background:#fff;border-radius:14px;padding:20px 24px;width:min(480px,94vw);max-height:86vh;overflow:auto;
+  .modal{background:#fff;border-radius:14px;padding:18px 22px;width:min(470px,94vw);max-height:86vh;overflow:auto;
          text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)}
   .modal h2{margin:0 0 10px;color:#7cb564}
-  .res{padding:6px 10px;border-radius:8px;margin:5px 0;font-size:clamp(13px,1.4vw,16px);text-align:left}
+  .res{padding:5px 10px;border-radius:8px;margin:4px 0;font-size:clamp(13px,1.3vw,15px);text-align:left}
   .res.good{background:#eaf7ea;color:#2e7d32}
   .res.wrong{background:#fdeaea;color:#c62828}
-  #resTotal{font-size:clamp(16px,1.8vw,20px);margin:10px 0;font-weight:600}
+  #resTotal{font-size:clamp(15px,1.7vw,19px);margin:10px 0;font-weight:600}
 
-  /* ПЛАНШЕТ */
-  @media (min-width:768px){
-    .card{width:124px}.card svg{width:112px;height:84px}.card input{width:74px;font-size:20px}
-    button{font-size:17px}
-  }
-  /* ПК 1920×1080: всё на одном экране */
+  /* ПК 1920×1080: компактнее + все 8 карточек в ОДИН ряд */
   @media (min-width:1200px){
-    body{padding:14px 20px}
-    .card{width:150px;padding:8px 6px 10px}
-    .card svg{width:138px;height:104px}
-    .card input{width:86px;font-size:22px;padding:5px 2px}
-    .card .fb{font-size:15px;height:20px}
-    .cards{gap:14px}
-    button{font-size:18px;padding:10px 26px}
-  }
-  /* СМАРТФОН: подсказка про свайп */
-  @media (max-width:767px){
-    .swipeHint{display:block}
-    button{padding:10px 14px;margin:4px 3px}
+    body{padding:8px 16px}
+    h1{font-size:28px;margin:0 0 4px}
+    svg.board{width:min(90vw,740px)}
+    .task{margin:4px auto 8px;font-size:17px}
+    .cards{display:flex;flex-wrap:nowrap;gap:12px;width:max-content;max-width:none;margin:0 auto}
+    .card{width:136px;padding:6px 5px 8px}
+    .card svg{width:124px;height:93px}
+    .card input{width:82px;font-size:20px;padding:4px 2px}
+    .card .fb{font-size:14px;height:18px}
+    button{font-size:16px;padding:8px 20px}
+    #score{font-size:16px}
   }
 </style>
 </head>
@@ -194,10 +185,7 @@
 </div>
 
 <p class="task">Найдите фрагмент и запишите под ним название шахматного поля.</p>
-<div class="swipeHint">← листайте ряд карточек →</div>
-<div class="cardsScroll">
-  <div class="cards" id="cards"></div>
-</div>
+<div class="cards" id="cards"></div>
 <div class="btns">
   <button onclick="check()">Проверить</button>
   <button class="sec" onclick="show()">Показать ответы</button>

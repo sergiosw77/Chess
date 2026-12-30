@@ -39,6 +39,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
 .screen.active{display:block;animation:screenIn .55s cubic-bezier(.2,.9,.3,1.15);}
 @keyframes screenIn{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
 button{user-select:none;}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--gold);outline-offset:2px;}
 
 /* ---------- СТАРТ ---------- */
@@ -141,12 +142,112 @@ h1 em{font-style:normal;color:var(--gold);display:block;}
 #endMsg{font-weight:800;font-size:18px;color:#5a6a70;max-width:40ch;margin:0 auto;}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:60;}
 
-@media (max-width:980px){
-  .start-grid{grid-template-columns:1fr;min-height:auto;gap:34px;padding-top:10px;}
-  .quiz-grid{grid-template-columns:1fr;}
-  .side{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;}
-  .mascot{width:90px;height:90px;font-size:50px;}
-  .bubble{flex:1;min-width:220px;}
+/* ================= ПК: большие экраны (1600px+, в т.ч. 1920×1080) ================= */
+@media (min-width:1600px){
+  .top,.screen{max-width:1560px}
+  .logo{font-size:29px}
+  .logo .knight{font-size:42px}
+  .logo small{font-size:15px}
+  #soundBtn{width:62px;height:62px;font-size:27px}
+  h1{font-size:clamp(46px,4.8vw,84px)}
+  .lead{font-size:23px}
+  .rules li{font-size:19px}
+  .btn-big{font-size:25px;padding:20px 44px}
+  .coach-face{width:78px;height:78px;flex-basis:78px;font-size:46px}
+  .coach-bubble{font-size:18px;padding:13px 18px}
+  .board-frame{width:min(500px,42vw)}
+  .cell{font-size:clamp(22px,2.4vw,40px)}
+  .quiz-grid{grid-template-columns:330px 1fr;gap:46px}
+  .mascot{width:180px;height:180px;font-size:104px}
+  .bubble{font-size:17px;min-height:76px}
+  .score-stars{font-size:25px}
+  #scoreNum{font-size:22px}
+  .p-head{font-size:21px}
+  #pScore{font-size:18px}
+  .step{height:50px;font-size:17px}
+  .step.cur{font-size:23px}
+  .qcard{padding:42px 46px 34px}
+  .q-icon{width:104px;height:104px;font-size:54px}
+  #qText{font-size:clamp(22px,2vw,30px)}
+  .ans{font-size:30px;padding:18px 22px}
+  .ans .key{flex:0 0 52px;height:52px;font-size:23px;border-radius:13px}
+  .fact{font-size:19px}
+  .btn-next{font-size:21px;padding:16px 40px}
+  .kbd-hint{font-size:15px}
+  .end-card{max-width:760px;padding:46px 60px}
+  .end-parade{font-size:50px}
+  .medal{font-size:104px}
+  #endTitle{font-size:40px}
+  #endScore{font-size:56px}
+  .end-stars{font-size:60px}
+  #endMsg{font-size:20px}
+}
+
+/* ================= Планшеты и узкие ноутбуки ================= */
+@media (max-width:1024px){
+  .start-grid{grid-template-columns:1fr;gap:36px;min-height:auto;padding-top:10px}
+  .quiz-grid{grid-template-columns:1fr;gap:20px}
+  .side{position:static;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px}
+  .mascot{width:92px;height:92px;font-size:52px;animation:none}
+  .bubble{flex:1 1 240px;min-height:56px}
+  .scorebox{flex:1 1 100%}
+}
+
+/* ================= Смартфоны ================= */
+@media (max-width:640px){
+  .top{padding:10px 14px}
+  .logo{font-size:18px;gap:8px}
+  .logo .knight{font-size:28px}
+  .logo small{font-size:10.5px;letter-spacing:1px}
+  #soundBtn{width:46px;height:46px;font-size:20px;border-radius:12px}
+  .screen{padding:8px 14px 32px}
+  .badge{font-size:13px;padding:6px 14px}
+  h1{font-size:clamp(30px,8.5vw,44px);margin:14px 0 12px}
+  .lead{font-size:16px}
+  .rules{gap:8px;margin:16px 0 4px}
+  .rules li{font-size:14.5px;padding:8px 12px}
+  .btn-big{font-size:18px;padding:15px 24px;width:100%}
+  .coach{margin-top:20px;gap:10px}
+  .coach-face{width:56px;height:56px;flex-basis:56px;font-size:32px}
+  .coach-bubble{font-size:14px;padding:9px 12px}
+  .board-frame{width:min(340px,92vw);padding:10px}
+  .cell{font-size:clamp(16px,7.5vw,26px)}
+  .side{gap:10px}
+  .mascot{width:70px;height:70px;font-size:40px;border-width:3px}
+  .bubble{font-size:13.5px;padding:9px 11px;min-height:48px}
+  .scorebox{padding:9px 12px}
+  .score-stars{font-size:16px}
+  #scoreNum{font-size:16px}
+  .p-head{font-size:15px;margin-bottom:8px}
+  #pScore{font-size:14px;padding:4px 10px}
+  #track{grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:14px}
+  .step{height:34px;font-size:12.5px;border-radius:8px}
+  .step.cur{font-size:16px}
+  .qcard{padding:22px 16px 20px;border-width:3px}
+  .q-icon{width:64px;height:64px;font-size:34px}
+  #qText{font-size:clamp(16px,4.6vw,20px);margin:12px 2px 18px}
+  .answers{grid-template-columns:1fr;gap:10px}
+  .ans{font-size:20px;padding:12px 14px;gap:12px;border-radius:14px}
+  .ans .key{flex:0 0 38px;height:38px;font-size:17px;border-radius:10px}
+  .fact{font-size:14.5px;padding:10px 12px}
+  .btn-next{font-size:17px;padding:12px 26px}
+  .kbd-hint{display:none}
+  .end-card{padding:26px 18px 30px;border-width:3px}
+  .end-parade{font-size:30px;letter-spacing:6px}
+  .medal{font-size:64px}
+  #endTitle{font-size:26px}
+  #endScore{font-size:36px}
+  .end-stars{font-size:40px;letter-spacing:5px}
+  #endMsg{font-size:15.5px}
+  .floater{font-size:26px !important;opacity:.05 !important}
+}
+
+/* ================= Очень узкие экраны (≤360px) ================= */
+@media (max-width:360px){
+  h1{font-size:29px}
+  .ans{font-size:18px}
+  .logo{font-size:16px}
+  .step{font-size:11px}
 }
 </style>
 </head>
